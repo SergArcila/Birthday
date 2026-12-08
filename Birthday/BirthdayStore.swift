@@ -18,7 +18,17 @@ import WidgetKit
 final class BirthdayStore {
     nonisolated static let refreshTaskIdentifier = "SergioArcila.Birthday.refresh"
 
-    private(set) var entries: [BirthdayEntry] = []
+    /// Everyone, including people you've hidden.
+    private(set) var allEntries: [BirthdayEntry] = []
+    /// People you've hidden (entry ids): no reminders, not in Upcoming, the calendar or the widget.
+    private(set) var hiddenIDs: Set<String> = HiddenPeople.load()
+    /// Everyone you haven't hidden. This is what the lists, reminders and widget use.
+    var entries: [BirthdayEntry] { allEntries.filter { !hiddenIDs.contains($0.id) } }
+    /// Hidden people, A–Z.
+    var hiddenEntries: [BirthdayEntry] {
+        allEntries.filter { hiddenIDs.contains($0.id) }
+            .sorted { $0.fullName.localizedStandardCompare($1.fullName) == .orderedAscending }
+    }
     private(set) var isLoading = false
     private(set) var hasLoaded = false
     private(set) var contactsDenied = false
@@ -75,7 +85,7 @@ final class BirthdayStore {
             now = Date()
             #if DEBUG
             if DemoData.isEnabled {
-                entries = DemoData.entries(now: now)
+                allEntries = DemoData.entries(now: now)
                 missingBirthdays = DemoData.missing
                 notes = DemoData.notes
                 allGifts = DemoData.gifts(now: now)
@@ -86,7 +96,7 @@ final class BirthdayStore {
             #endif
             let manual = ManualStore.load().map(\.entry)
             let scan = await loadContacts(prompt: promptForPermissions)
-            entries = BirthdayEntry.merge(contacts: scan.birthdays, manual: manual)
+            allEntries = BirthdayEntry.merge(contacts: scan.birthdays, manual: manual)
             missingBirthdays = scan.missing
             notes = NotesStore.load()
             updateWidget()
@@ -164,6 +174,20 @@ final class BirthdayStore {
 
     func setHeadsUpOverride(_ days: Int?, for entry: BirthdayEntry) async {
         headsUpOverrides = PersonReminders.set(days, for: entry.id)
+        await rescheduleNotifications()
+    }
+
+    // MARK: - Hidden people
+
+    func isHidden(_ entry: BirthdayEntry) -> Bool { hiddenIDs.contains(entry.id) }
+
+    func setHidden(_ hidden: Bool, for entry: BirthdayEntry) async {
+        if DemoData.isEnabled {
+            if hidden { hiddenIDs.insert(entry.id) } else { hiddenIDs.remove(entry.id) }
+        } else {
+            hiddenIDs = HiddenPeople.set(hidden, for: entry.id)
+        }
+        updateWidget()
         await rescheduleNotifications()
     }
 

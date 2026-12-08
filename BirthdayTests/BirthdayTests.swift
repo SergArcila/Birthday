@@ -554,3 +554,25 @@ struct ThemeTests {
         #expect(AppTheme.resolve(nil, isPro: true) == .sunset)
     }
 }
+
+struct HiddenPeopleTests {
+    private func freshDefaults() -> UserDefaults {
+        let name = "HiddenPeopleTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func hideAndUnhide() {
+        let d = freshDefaults()
+        #expect(HiddenPeople.load(defaults: d).isEmpty)
+        HiddenPeople.set(true, for: "contact:a", defaults: d)
+        HiddenPeople.set(true, for: "manual:b", defaults: d)
+        HiddenPeople.set(true, for: "contact:a", defaults: d)   // hiding twice is harmless
+        #expect(HiddenPeople.load(defaults: d) == ["contact:a", "manual:b"])
+        HiddenPeople.set(false, for: "contact:a", defaults: d)
+        #expect(HiddenPeople.load(defaults: d) == ["manual:b"])
+        HiddenPeople.remove(entryID: "manual:b", defaults: d)
+        #expect(HiddenPeople.load(defaults: d).isEmpty)
+    }
+}

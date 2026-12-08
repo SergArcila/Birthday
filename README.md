@@ -9,6 +9,7 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 👆 **Tap a reminder** to open that person; single-person reminders get a **Message** button
 - 🧩 **Widgets**: Home Screen (small, medium, large) and Lock Screen (circular, rectangular, inline); tap a person to open them
 - ❓ **Missing birthdays**: contacts without a birthday, to fill in quickly
+- 🙈 **Hide people**: swipe to hide someone you don’t want reminders for; unhide them from **Hidden**
 - 💾 **Backup**: export / import your in-app birthdays and notes as a JSON file you keep
 - 🌐 **English and Spanish**
 - ✨ **Modern iOS 26+ design**: Liquid Glass tab bar, toolbars and buttons, a hero card for today's / the next birthday, contact photos or colorful initials

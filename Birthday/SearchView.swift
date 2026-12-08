@@ -37,7 +37,7 @@ struct SearchView: View {
     private var results: [BirthdayEntry] {
         let q = query.trimmingCharacters(in: .whitespaces)
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
-        return store.entries
+        return store.allEntries
             .filter {
                 q.isEmpty
                     || $0.fullName.range(of: q, options: options) != nil

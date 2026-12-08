@@ -61,19 +61,13 @@ struct ContentView: View {
                     }
                 }
 
-                if store.hasLoaded, !store.missingBirthdays.isEmpty {
+                if store.hasLoaded, !store.missingBirthdays.isEmpty || !store.hiddenEntries.isEmpty {
                     Section {
-                        NavigationLink(value: AppRouter.missingBirthdaysRoute) {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Missing birthdays")
-                                    Text("\(store.missingBirthdays.count) contacts without a birthday")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "person.crop.circle.badge.questionmark")
-                            }
+                        if !store.missingBirthdays.isEmpty {
+                            missingRow
+                        }
+                        if !store.hiddenEntries.isEmpty {
+                            hiddenRow
                         }
                     }
                 }
@@ -84,10 +78,10 @@ struct ContentView: View {
             .navigationTitle("Birthdays")
             .navigationSubtitle(subtitle)
             .navigationDestination(for: String.self) { id in
-                if id == AppRouter.missingBirthdaysRoute {
-                    MissingBirthdaysView()
-                } else {
-                    BirthdayDetailView(entryID: id)
+                switch id {
+                case AppRouter.missingBirthdaysRoute: MissingBirthdaysView()
+                case AppRouter.hiddenRoute: HiddenPeopleView()
+                default: BirthdayDetailView(entryID: id)
                 }
             }
             .refreshable { await store.reload() }
@@ -104,6 +98,36 @@ struct ContentView: View {
     }
 
     // MARK: - Pieces
+
+    private var missingRow: some View {
+                        NavigationLink(value: AppRouter.missingBirthdaysRoute) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Missing birthdays")
+                                    Text("\(store.missingBirthdays.count) contacts without a birthday")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "person.crop.circle.badge.questionmark")
+                            }
+                        }
+    }
+
+    private var hiddenRow: some View {
+        NavigationLink(value: AppRouter.hiddenRoute) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Hidden")
+                    Text("\(store.hiddenEntries.count) people with no reminders")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "eye.slash")
+            }
+        }
+    }
 
     private func reload() { Task { await store.reload() } }
 
@@ -128,7 +152,7 @@ struct ContentView: View {
     private var emptyState: some View {
         if !store.hasLoaded {
             ProgressView()
-        } else if store.entries.isEmpty {
+        } else if store.allEntries.isEmpty {
             ContentUnavailableView {
                 Label("No birthdays yet", systemImage: "gift")
             } description: {
@@ -156,6 +180,10 @@ struct ContentView: View {
 
     @ViewBuilder
     private func trailingActions(for entry: BirthdayEntry) -> some View {
+        Button { Task { await store.setHidden(true, for: entry) } } label: {
+            Label("Hide", systemImage: "eye.slash")
+        }
+        .tint(.gray)
         if let manualId = entry.manualId {
             Button(role: .destructive) { ManualStore.remove(id: manualId) } label: {
                 Label("Delete", systemImage: "trash")
@@ -244,6 +272,10 @@ struct BirthdayRow: View {
                         if entry.isManual {
                             Image(systemName: "iphone")
                                 .accessibilityLabel("Added in app")
+                        }
+                        if store.isHidden(entry) {
+                            Image(systemName: "eye.slash")
+                                .accessibilityLabel("Hidden")
                         }
                         if !store.note(for: entry).isEmpty {
                             Image(systemName: "gift")
