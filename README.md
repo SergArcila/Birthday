@@ -18,7 +18,19 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 🎁 **Notes & gift ideas** on each person's page ("Loves roses"), saved only on this iPhone and searchable
 - ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app; in-app entries can have a phone number
 - 🐸 Feb 29 birthdays are celebrated on Feb 28 in non-leap years
-- 🛡️ **Privacy-first**: no network calls, no tracking, privacy manifest included
+- 🛡️ **Privacy-first**: no servers, no tracking, privacy manifest included
+
+### Birthday Pro ($4.99 one-time In-App Purchase) and Tip Jar
+- 🎨 Themes (app tint, hero card, widgets) and 4 alternate app icons
+- 🔔 Per-person heads-up (e.g. a month before for Mom) on top of the global one
+- 💬 Message templates with `{name}` / `{age}`, used by the Message button and the reminder's Message action
+- 🎁 Gift tracker: idea → bought → given, prices, "spent this year", included in backups
+- 💍 Anniversaries and other yearly dates for "In App Only" entries
+- ☕️ Tip jar with three consumable tips; Restore Purchases in Settings
+
+Purchases use StoreKit 2 only (no receipt server). Testing:
+- **From Xcode (⌘R)** the shared *Birthday* scheme uses `Config/Birthday.storekit`, so purchases work in the Simulator or on your iPhone without App Store Connect. Manage or refund test purchases in Xcode → *Debug → StoreKit → Manage Transactions*.
+- **Debug launch arguments**: `-ProUnlocked YES` / `NO` forces Pro on or off; `-DemoData YES` loads sample people.
 
 ## Requirements
 - Xcode 26+ (built and tested with Xcode 27 and the iOS 27 SDK)
@@ -88,7 +100,7 @@ docs/                             # Support page and privacy policy (for GitHub 
 xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BirthdayTests
 ```
-They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, list sections, gift notes in reminders, deep links, the widget snapshot, backup merge and the App Group migration.
+They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, list sections, gift notes in reminders, deep links, the widget snapshot, backup merge, the App Group migration, and Birthday Pro: per-person reminders, message templates, SMS escaping, anniversaries, the gift tracker, and theme gating. Purchases themselves are tested by hand from Xcode with the StoreKit configuration.
 
 ## App Store
 Everything for the submission is in [`AppStore/Listing.md`](AppStore/Listing.md). Screenshots with sample people (never your contacts):
@@ -101,7 +113,7 @@ The privacy policy and support page live in `docs/`; turn on GitHub Pages (branc
 ## Privacy
 - Birthdays are read from the local Contacts database; in-app entries, notes and settings live in UserDefaults on the device, in an App Group shared only with the widget (deleting the app deletes them).
 - The widget gets a small snapshot (names, dates, first line of notes) from the app and never reads Contacts itself.
-- No network calls, no analytics, no tracking. The privacy manifest declares no collected data.
+- No servers, no analytics, no tracking. The only network use is StoreKit talking to Apple for In-App Purchases. The privacy manifest declares no collected data.
 
 ## Roadmap
 - ✍️ "AI birthday text" button

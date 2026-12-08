@@ -30,6 +30,10 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
     var phoneNumbers: [String] = []
     /// Contact thumbnail photo, if any.
     var imageData: Data?
+    /// Birthday, anniversary or another yearly date (the last two are in-app entries, Pro).
+    var kind: EventKind = .birthday
+    /// What an `.other` date is, e.g. "Adoption day".
+    var label: String?
 
     init(source: Source,
          firstName: String,
@@ -38,7 +42,9 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
          day: Int,
          year: Int?,
          phoneNumbers: [String] = [],
-         imageData: Data? = nil) {
+         imageData: Data? = nil,
+         kind: EventKind = .birthday,
+         label: String? = nil) {
         self.source = source
         self.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         self.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -47,6 +53,9 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
         self.year = BirthdayMath.sanitizedYear(year)
         self.phoneNumbers = phoneNumbers
         self.imageData = imageData
+        self.kind = kind
+        let trimmed = label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.label = trimmed.isEmpty ? nil : trimmed
     }
 
     /// Stable across reloads, so SwiftUI keeps row identity (and notes stay attached).
@@ -77,13 +86,29 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
     /// First name when available; used in notifications ("Today: Ana, Carlos").
     var shortName: String { firstName.isEmpty ? fullName : firstName }
 
+    /// "Birthday", "Anniversary", or the label of another yearly date ("Adoption day").
+    var occasion: String {
+        switch kind {
+        case .birthday: String(localized: "Birthday")
+        case .anniversary: String(localized: "Anniversary")
+        case .other: label ?? String(localized: "Special day")
+        }
+    }
+
+    /// Name as used in reminders and the hero card: "Mom", or "Ana & Ben 💍" for other dates.
+    var celebrationName: String {
+        kind == .birthday ? shortName : "\(fullName) \(kind.emoji)"
+    }
+
     /// Two entries with the same normalized name and month/day are treated as the same person.
     var dedupeKey: String {
         let folded = fullName
             .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
-        return "\(folded)|\(month)|\(day)"
+        // An anniversary on someone's birthday is a different event, not a duplicate.
+        let suffix = kind == .birthday ? "" : "|\(kind.rawValue)|\(label ?? "")"
+        return "\(folded)|\(month)|\(day)\(suffix)"
     }
 }
 

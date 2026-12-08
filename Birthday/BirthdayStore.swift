@@ -26,6 +26,10 @@ final class BirthdayStore {
     private(set) var now = Date()
     /// Notes / gift ideas per person, keyed by `BirthdayEntry.id`.
     private(set) var notes: [String: String] = [:]
+    /// Birthday Pro: gift lists, keyed by entry id.
+    private(set) var allGifts: [String: [GiftItem]] = GiftStore.load()
+    /// Birthday Pro: per-person heads-up lead times, keyed by entry id.
+    private(set) var headsUpOverrides: [String: Int] = PersonReminders.load()
     /// Named contacts that have no birthday yet (for the "Missing birthdays" screen).
     private(set) var missingBirthdays: [MissingBirthdayContact] = []
 
@@ -74,6 +78,7 @@ final class BirthdayStore {
                 entries = DemoData.entries(now: now)
                 missingBirthdays = DemoData.missing
                 notes = DemoData.notes
+                allGifts = DemoData.gifts(now: now)
                 updateWidget()
                 hasLoaded = true
                 continue
@@ -138,6 +143,30 @@ final class BirthdayStore {
         await rescheduleNotifications()
     }
 
+    // MARK: - Gift tracker (Pro)
+
+    func gifts(for entry: BirthdayEntry) -> [GiftItem] { allGifts[entry.id] ?? [] }
+
+    func setGifts(_ gifts: [GiftItem], for entry: BirthdayEntry) {
+        allGifts = GiftStore.set(gifts, for: entry.id)
+    }
+
+    /// Replaces all gift lists (used by backup import).
+    func replaceGifts(_ gifts: [String: [GiftItem]]) {
+        GiftStore.save(gifts)
+        allGifts = GiftStore.load()
+    }
+
+    // MARK: - Per-person reminders (Pro)
+
+    /// nil = use the app-wide heads-up setting.
+    func headsUpOverride(for entry: BirthdayEntry) -> Int? { headsUpOverrides[entry.id] }
+
+    func setHeadsUpOverride(_ days: Int?, for entry: BirthdayEntry) async {
+        headsUpOverrides = PersonReminders.set(days, for: entry.id)
+        await rescheduleNotifications()
+    }
+
     // MARK: - Widget
 
     /// Writes the widget's copy of everyone's birthday and asks WidgetKit to refresh if it changed.
@@ -145,7 +174,8 @@ final class BirthdayStore {
         let people = entries.map { e in
             WidgetPerson(id: e.id, name: e.fullName, shortName: e.shortName, initials: e.initials,
                          month: e.month, day: e.day, year: e.year,
-                         note: NotesStore.firstLine(notes[e.id]))
+                         note: NotesStore.firstLine(notes[e.id]),
+                         kind: e.kind == .birthday ? nil : e.kind)
         }
         if WidgetSnapshot(people: people).save() {
             WidgetCenter.shared.reloadAllTimelines()
@@ -157,7 +187,11 @@ final class BirthdayStore {
     @discardableResult
     func rescheduleNotifications() async -> Int {
         if DemoData.isEnabled { return 0 }   // screenshots only: never schedule sample reminders
-        return await NotificationScheduler.reschedule(entries: entries, notes: notes)
+        // Per-person reminders are a Pro feature; without Pro everyone uses the app-wide setting.
+        let pro = ProStatus.isUnlocked
+        return await NotificationScheduler.reschedule(entries: entries, notes: notes,
+                                                      headsUpOverrides: pro ? headsUpOverrides : [:],
+                                                      messageTemplate: pro ? MessageTemplates.load().first : nil)
     }
 
     // MARK: - Background refresh

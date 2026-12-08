@@ -44,6 +44,18 @@ struct NotificationSettings: Equatable, Sendable {
         if defaults.object(forKey: headsUpKey) != nil { s.headsUpDays = max(defaults.integer(forKey: headsUpKey), 0) }
         return s
     }
+
+    /// "Off", "1 day before", "1 week before", "1 month before"…
+    static func headsUpLabel(_ days: Int) -> String {
+        switch days {
+        case 0: String(localized: "Off")
+        case 1: String(localized: "1 day before")
+        case 7: String(localized: "1 week before")
+        case 14: String(localized: "2 weeks before")
+        case 30: String(localized: "1 month before")
+        default: String(localized: "\(days) days before")
+        }
+    }
 }
 
 // MARK: - Plan (pure, unit-tested)
@@ -61,6 +73,8 @@ struct PlannedNotification: Equatable, Sendable {
     let entryIDs: [String]
     /// Phone number for the "Message" action (only when exactly one person, with a number).
     var messageNumber: String? = nil
+    /// Text to fill in when "Message" is tapped (Birthday Pro message template).
+    var messageBody: String? = nil
 }
 
 enum NotificationScheduler {
@@ -69,10 +83,13 @@ enum NotificationScheduler {
     /// Leave a few of the 64 slots free (e.g. for the test notification).
     static let defaultLimit = 60
 
-    /// Build the next `limit` reminders after `now`, at most one "today" and one "heads-up"
-    /// reminder per day, each grouping every birthday that falls on that day.
+    /// Build the next `limit` reminders after `now`: at most one "today" reminder per day, and one
+    /// "heads-up" reminder per day and lead time, each grouping every birthday that falls on that day.
+    /// `headsUpOverrides` (Birthday Pro) gives some people their own lead time (0 = none).
     static func plan(entries: [BirthdayEntry],
                      notes: [String: String] = [:],
+                     headsUpOverrides: [String: Int] = [:],
+                     messageTemplate: String? = nil,
                      settings: NotificationSettings,
                      now: Date,
                      calendar: Calendar,
@@ -82,6 +99,7 @@ enum NotificationScheduler {
 
         let today = calendar.startOfDay(for: now)
         let headsUp = max(settings.headsUpDays, 0)
+        let leadTimes = Set([headsUp] + headsUpOverrides.values).filter { $0 > 0 }.sorted()
         var result: [PlannedNotification] = []
 
         for offset in 0..<horizonDays {
@@ -106,23 +124,33 @@ enum NotificationScheduler {
                     title: todayTitle(for: todays),
                     body: todayBody(for: todays, on: day, calendar: calendar),
                     entryIDs: todays.map(\.id),
-                    messageNumber: todays.count == 1 ? todays[0].phoneNumbers.first : nil))
+                    messageNumber: todays.count == 1 ? todays[0].phoneNumbers.first : nil,
+                    messageBody: todays.count == 1
+                        ? messageTemplate.flatMap {
+                            MessageTemplates.render($0, name: todays[0].shortName,
+                                                    age: todays[0].ageTurning(from: day, calendar: calendar))
+                        }
+                        : nil))
                 if result.count >= limit { break }
             }
 
-            if headsUp > 0, let target = calendar.date(byAdding: .day, value: headsUp, to: day) {
+            for lead in leadTimes {
+                guard let target = calendar.date(byAdding: .day, value: lead, to: day) else { continue }
                 let upcoming = celebrating(on: target, in: entries, calendar: calendar)
-                if !upcoming.isEmpty {
-                    result.append(PlannedNotification(
-                        kind: .headsUp,
-                        identifier: "\(identifierPrefix)headsup.\(stamp)",
-                        fireComponents: comps,
-                        title: headsUpTitle(for: upcoming, daysAhead: headsUp),
-                        body: headsUpBody(for: upcoming, notes: notes),
-                        entryIDs: upcoming.map(\.id)))
-                    if result.count >= limit { break }
-                }
+                    .filter { (headsUpOverrides[$0.id] ?? headsUp) == lead }
+                guard !upcoming.isEmpty else { continue }
+                result.append(PlannedNotification(
+                    kind: .headsUp,
+                    identifier: lead == headsUp
+                        ? "\(identifierPrefix)headsup.\(stamp)"
+                        : "\(identifierPrefix)headsup.\(stamp).\(lead)d",
+                    fireComponents: comps,
+                    title: headsUpTitle(for: upcoming, daysAhead: lead),
+                    body: headsUpBody(for: upcoming, notes: notes),
+                    entryIDs: upcoming.map(\.id)))
+                if result.count >= limit { break }
             }
+            if result.count >= limit { break }
         }
         return result
     }
@@ -135,23 +163,34 @@ enum NotificationScheduler {
     }
 
     /// Short names, falling back to full names when two people share a first name.
+    /// Anniversaries and other dates use the full name and their emoji ("Ana & Ben 💍").
     static func displayNames(_ entries: [BirthdayEntry], max: Int = 4) -> String {
-        let firstNameCounts = Dictionary(grouping: entries, by: { $0.shortName.lowercased() }).mapValues(\.count)
-        let names = entries.map { firstNameCounts[$0.shortName.lowercased(), default: 0] > 1 ? $0.fullName : $0.shortName }
+        let birthdays = entries.filter { $0.kind == .birthday }
+        let firstNameCounts = Dictionary(grouping: birthdays, by: { $0.shortName.lowercased() }).mapValues(\.count)
+        let names = entries.map { e in
+            e.kind != .birthday ? e.celebrationName
+                : firstNameCounts[e.shortName.lowercased(), default: 0] > 1 ? e.fullName : e.shortName
+        }
         if names.count <= max { return names.joined(separator: ", ") }
         let shown = names.prefix(max - 1).joined(separator: ", ")
         return String(localized: "\(shown) + \(names.count - (max - 1)) more")
     }
 
     static func todayTitle(for entries: [BirthdayEntry]) -> String {
-        String(localized: "🎂 Today: \(displayNames(entries))")
+        entries.allSatisfy { $0.kind == .birthday }
+            ? String(localized: "🎂 Today: \(displayNames(entries))")
+            : String(localized: "🎉 Today: \(displayNames(entries))")
     }
 
     static func todayBody(for entries: [BirthdayEntry], on day: Date, calendar: Calendar) -> String {
         let ages = entries.compactMap { e -> String? in
             guard let age = BirthdayMath.ageTurning(birthYear: e.year, month: e.month, day: e.day,
                                                     from: day, calendar: calendar) else { return nil }
-            return String(localized: "\(e.shortName) turns \(age)")
+            switch e.kind {
+            case .birthday: return String(localized: "\(e.shortName) turns \(age)")
+            case .anniversary: return String(localized: "\(e.fullName): \(age) years together")
+            case .other: return String(localized: "\(e.occasion): \(age) years")
+            }
         }
         if ages.isEmpty { return String(localized: "Don’t forget to send a message!") }
         return ages.joined(separator: " · ")
@@ -173,9 +212,18 @@ enum NotificationScheduler {
 
     static func headsUpTitle(for entries: [BirthdayEntry], daysAhead: Int) -> String {
         let names = displayNames(entries)
-        let whose = entries.count == 1
-            ? String(localized: "\(names)’s birthday")
-            : String(localized: "\(names)’s birthdays")
+        let whose: String
+        if entries.allSatisfy({ $0.kind == .birthday }) {
+            whose = entries.count == 1
+                ? String(localized: "\(names)’s birthday")
+                : String(localized: "\(names)’s birthdays")
+        } else if entries.count == 1, entries[0].kind == .anniversary {
+            whose = String(localized: "\(entries[0].fullName)’s anniversary 💍")
+        } else if entries.count == 1 {
+            whose = "\(entries[0].fullName): \(entries[0].occasion) ⭐️"
+        } else {
+            whose = names
+        }
         if daysAhead == 1 { return String(localized: "Tomorrow: \(whose)") }
         return String(localized: "In \(daysAhead) days: \(whose)")
     }
@@ -211,6 +259,8 @@ extension NotificationScheduler {
     @discardableResult
     static func reschedule(entries: [BirthdayEntry],
                            notes: [String: String] = [:],
+                           headsUpOverrides: [String: Int] = [:],
+                           messageTemplate: String? = nil,
                            settings: NotificationSettings = .load(),
                            now: Date = Date(),
                            calendar: Calendar = .current) async -> Int {
@@ -221,7 +271,9 @@ extension NotificationScheduler {
 
         guard settings.enabled, await authorization() == .authorized else { return 0 }
 
-        let planned = plan(entries: entries, notes: notes, settings: settings, now: now, calendar: calendar)
+        let planned = plan(entries: entries, notes: notes, headsUpOverrides: headsUpOverrides,
+                           messageTemplate: messageTemplate,
+                           settings: settings, now: now, calendar: calendar)
         var scheduled = 0
         for item in planned {
             let content = UNMutableNotificationContent()
@@ -233,6 +285,7 @@ extension NotificationScheduler {
             var info: [String: Any] = [NotificationKeys.entryIDs: item.entryIDs]
             if let number = item.messageNumber {
                 info[NotificationKeys.messageNumber] = number
+                if let body = item.messageBody { info[NotificationKeys.messageBody] = body }
                 content.categoryIdentifier = NotificationKeys.messageCategory
             }
             content.userInfo = info

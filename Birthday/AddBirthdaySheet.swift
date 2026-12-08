@@ -113,7 +113,7 @@ struct AddBirthdaySheet: View {
             Spacer()
             Image(systemName: c.month == nil ? "plus.circle.fill" : "pencil.circle.fill")
                 .font(.title2)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(.tint)
         }
     }
 

@@ -18,7 +18,16 @@ struct BirthdayApp: App {
             RootView()
                 .environment(store)
                 .environment(AppRouter.shared)
+                .environment(Purchases.shared)
                 .task { await store.reload() }
+                .task {
+                    // Pro changes which reminders exist (per-person heads-ups), so rebuild them.
+                    Purchases.shared.onProChange = {
+                        if !Purchases.shared.isPro { AppIconChoice.resetIfNeeded() }
+                        Task { await store.rescheduleNotifications() }
+                    }
+                    await Purchases.shared.start()
+                }
                 .onOpenURL { AppRouter.shared.handle(url: $0) }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -59,9 +68,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let info = response.notification.request.content.userInfo
         let ids = info[NotificationKeys.entryIDs] as? [String] ?? []
         let number = info[NotificationKeys.messageNumber] as? String
+        let body = info[NotificationKeys.messageBody] as? String
         let action = response.actionIdentifier
         await MainActor.run {
-            if action == NotificationKeys.messageAction, let number, let url = Messaging.smsURL(number) {
+            if action == NotificationKeys.messageAction, let number, let url = Messaging.smsURL(number, body: body) {
                 UIApplication.shared.open(url)
             } else if !ids.isEmpty {
                 AppRouter.shared.open(entryIDs: ids)

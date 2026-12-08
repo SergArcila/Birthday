@@ -422,3 +422,135 @@ struct AppGroupMigrationTests {
         #expect(old.data(forKey: "manual_birthdays_v1") != nil)     // old copy left in place
     }
 }
+
+// MARK: - Birthday Pro
+
+private func event(_ name: String, _ m: Int, _ d: Int, year: Int? = nil, kind: EventKind,
+                   label: String? = nil) -> BirthdayEntry {
+    BirthdayEntry(source: .manual(id: UUID()), firstName: name, lastName: "", month: m, day: d, year: year,
+                  phoneNumbers: [], kind: kind, label: label)
+}
+
+struct PerPersonReminderTests {
+    let settings = NotificationSettings(enabled: true, minutesAfterMidnight: 540, headsUpDays: 3)
+
+    @Test func overrideAddsItsOwnLeadTime() {
+        let mom = entry("Mom", "", 12, 20)
+        let ana = entry("Ana", "", 12, 20)
+        let plan = NotificationScheduler.plan(entries: [mom, ana], headsUpOverrides: [mom.id: 7],
+                                              settings: settings, now: date(2026, 12, 7, 8), calendar: cal)
+        let headsUps = plan.filter { $0.kind == .headsUp }
+        let week = headsUps.first { $0.identifier == "birthday.headsup.2026-12-13.7d" }
+        let regular = headsUps.first { $0.identifier == "birthday.headsup.2026-12-17" }
+        #expect(week?.entryIDs == [mom.id])
+        #expect(week?.title == "In 7 days: Mom’s birthday")
+        #expect(regular?.entryIDs == [ana.id])   // Mom isn't reminded again at 3 days
+    }
+
+    @Test func zeroOverrideTurnsHeadsUpOff() {
+        let mom = entry("Mom", "", 12, 20)
+        let plan = NotificationScheduler.plan(entries: [mom], headsUpOverrides: [mom.id: 0],
+                                              settings: settings, now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(plan.allSatisfy { $0.kind == .today })
+    }
+
+    @Test func storeSetsAndClears() {
+        let name = "PersonReminders.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        defer { d.removePersistentDomain(forName: name) }
+        PersonReminders.set(14, for: "a", defaults: d)
+        PersonReminders.set(1, for: "b", defaults: d)
+        #expect(PersonReminders.load(defaults: d) == ["a": 14, "b": 1])
+        PersonReminders.set(nil, for: "a", defaults: d)
+        PersonReminders.remove(entryID: "b", defaults: d)
+        #expect(PersonReminders.load(defaults: d).isEmpty)
+    }
+}
+
+struct MessageTemplateTests {
+    @Test func fillsNameAndAge() {
+        #expect(MessageTemplates.render("{age} years young, {name}!", name: "Mom", age: 60) == "60 years young, Mom!")
+        #expect(MessageTemplates.render("Hi {name}", name: "Ana", age: nil) == "Hi Ana")
+    }
+
+    @Test func skipsTemplatesThatNeedAnUnknownAge() {
+        #expect(MessageTemplates.render("{age} today!", name: "Ana", age: nil) == nil)
+        #expect(MessageTemplates.render("   ", name: "Ana", age: 3) == nil)
+    }
+
+    @Test func todayReminderCarriesTheMessageForOnePerson() {
+        let s = NotificationSettings(enabled: true, minutesAfterMidnight: 540, headsUpDays: 0)
+        let solo = NotificationScheduler.plan(entries: [entry("Mom", "", 12, 10, year: 1966, phones: ["555"])],
+                                              messageTemplate: "Happy {age}th, {name}!",
+                                              settings: s, now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(solo.first?.messageBody == "Happy 60th, Mom!")
+        let pair = NotificationScheduler.plan(entries: [entry("Mom", "", 12, 10), entry("Dad", "", 12, 10)],
+                                              messageTemplate: "Hi {name}", settings: s,
+                                              now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(pair.first?.messageBody == nil)
+    }
+
+    @Test func smsBodyIsEscaped() {
+        let url = Messaging.smsURL("(555) 010-0100", body: "Hi Mom & Dad + you? 🎉")
+        #expect(url?.absoluteString == "sms:5550100100&body=Hi%20Mom%20%26%20Dad%20%2B%20you%3F%20%F0%9F%8E%89")
+        #expect(Messaging.smsURL("555", body: "")?.absoluteString == "sms:555")
+    }
+}
+
+struct EventKindTests {
+    @Test func anniversaryOnABirthdayIsNotADuplicate() {
+        let bday = entry("Ana", "", 6, 1)
+        let anniversary = event("Ana", 6, 1, kind: .anniversary)
+        #expect(bday.dedupeKey != anniversary.dedupeKey)
+        #expect(BirthdayEntry.merge(contacts: [], manual: [bday, anniversary]).count == 2)
+    }
+
+    @Test func reminderWordingPerKind() {
+        let wedding = event("Mom & Dad", 12, 10, year: 1991, kind: .anniversary)
+        let adoption = event("Rex", 12, 10, year: 2020, kind: .other, label: "Adoption day")
+        #expect(NotificationScheduler.todayTitle(for: [wedding]) == "🎉 Today: Mom & Dad 💍")
+        #expect(NotificationScheduler.todayTitle(for: [entry("Ana", "", 12, 10)]) == "🎂 Today: Ana")
+        #expect(NotificationScheduler.headsUpTitle(for: [wedding], daysAhead: 3) == "In 3 days: Mom & Dad’s anniversary 💍")
+        #expect(adoption.occasion == "Adoption day")
+        #expect(EventKind.anniversary.yearsText(35, today: false) == "35 years")
+    }
+}
+
+struct GiftTrackerTests {
+    @Test func sortsIdeasThenBoughtThenGivenNewestFirst() {
+        let gifts = [GiftItem(title: "Old scarf", status: .given, year: 2024),
+                     GiftItem(title: "Roses", status: .bought, year: 2026, price: 45),
+                     GiftItem(title: "Card", status: .bought, price: 5),   // no year: not counted
+                     GiftItem(title: "Hat"),
+                     GiftItem(title: "Book", status: .given, year: 2025, price: 20)]
+        #expect(GiftStore.sorted(gifts).map(\.title) == ["Hat", "Roses", "Card", "Book", "Old scarf"])
+        #expect(GiftStore.spent(gifts, year: 2025) == 20)
+        #expect(GiftStore.spent(gifts, year: 2026) == 45)   // counted in the year it was bought
+    }
+
+    @Test func backupCarriesGiftsAndMergesOnce() throws {
+        let grandpa = ManualBirthday(firstName: "Grandpa", lastName: "", month: 3, day: 4, year: nil)
+        let socks = GiftItem(title: "Socks")
+        let backup = BirthdayBackup.make(manual: [grandpa], entries: [grandpa.entry], notes: [:],
+                                         gifts: [grandpa.entry.id: [socks], "contact:gone": [GiftItem(title: "x")]],
+                                         now: date(2026, 12, 7))
+        #expect(backup.gifts?.count == 1)
+        let decoded = try BirthdayBackup.decode(backup.encoded())
+        let result = decoded.merge(intoManual: [], entries: [], notes: [:])
+        #expect(result.importedGifts == 1)
+        #expect(result.gifts[grandpa.entry.id] == [socks])
+        let again = decoded.merge(intoManual: result.manual, entries: result.manual.map(\.entry),
+                                  notes: [:], gifts: result.gifts)
+        #expect(again.importedGifts == 0)
+        #expect(again.gifts == result.gifts)
+    }
+}
+
+struct ThemeTests {
+    @Test func themesNeedPro() {
+        #expect(AppTheme.resolve("ocean", isPro: true) == .ocean)
+        #expect(AppTheme.resolve("ocean", isPro: false) == .sunset)
+        #expect(AppTheme.resolve("nonsense", isPro: true) == .sunset)
+        #expect(AppTheme.resolve(nil, isPro: true) == .sunset)
+    }
+}

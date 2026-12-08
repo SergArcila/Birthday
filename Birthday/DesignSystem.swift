@@ -69,13 +69,13 @@ struct CountdownBadge: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.accentColor, in: .capsule)
+                .background(.tint, in: .capsule)
         case 1:
             Text("Tomorrow")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(.tint)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.accentColor.opacity(0.15), in: .capsule)
+                .background(.tint.opacity(0.15), in: .capsule)
         default:
             VStack(spacing: -2) {
                 Text("\(days)")
@@ -124,7 +124,7 @@ enum BirthdayFormat {
     static func names(_ entries: [BirthdayEntry]) -> String {
         switch entries.count {
         case 0: ""
-        case 1: entries[0].fullName
+        case 1: entries[0].kind == .birthday ? entries[0].fullName : entries[0].celebrationName
         case 2: String(localized: "\(entries[0].shortName) & \(entries[1].shortName)")
         default: String(localized: "\(entries[0].shortName) & \(entries.count - 1) others")
         }
@@ -134,10 +134,17 @@ enum BirthdayFormat {
 // MARK: - Messaging
 
 enum Messaging {
-    static func smsURL(_ number: String) -> URL? {
+    static func smsURL(_ number: String, body: String? = nil) -> URL? {
         let digits = number.filter { "+0123456789".contains($0) }
-        return digits.isEmpty ? nil : URL(string: "sms:\(digits)")
+        guard !digits.isEmpty else { return nil }
+        guard let body, !body.isEmpty,
+              let encoded = body.addingPercentEncoding(withAllowedCharacters: bodyAllowed)
+        else { return URL(string: "sms:\(digits)") }
+        return URL(string: "sms:\(digits)&body=\(encoded)")
     }
+
+    /// Unreserved characters only, so "&", "+", "?" and "#" in a message are escaped.
+    private static let bodyAllowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
 
     static func telURL(_ number: String) -> URL? {
         let digits = number.filter { "+0123456789".contains($0) }
@@ -149,6 +156,7 @@ enum Messaging {
 
 /// Big celebratory card at the top of the list: today's birthdays, or the next ones.
 struct HeroCard: View {
+    @Environment(\.appTheme) private var theme
     let entries: [BirthdayEntry]
     let days: Int
     let now: Date
@@ -191,7 +199,7 @@ struct HeroCard: View {
             }
 
             if days == 0, entries.count == 1, let number = entries[0].phoneNumbers.first,
-               let url = Messaging.smsURL(number) {
+               let url = Messaging.smsURL(number, body: firstTemplate(for: entries[0])) {
                 Button {
                     openURL(url)
                 } label: {
@@ -206,12 +214,24 @@ struct HeroCard: View {
         .foregroundStyle(.white)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.celebrationMesh, in: .rect(cornerRadius: 32))
+        .background(theme.mesh, in: .rect(cornerRadius: 32))
         .accessibilityElement(children: .combine)
+    }
+
+    /// Birthday Pro: the hero's "Send a message" starts with the first template.
+    private func firstTemplate(for entry: BirthdayEntry) -> String? {
+        guard ProStatus.isUnlocked else { return nil }
+        return MessageTemplates.messages(for: entry, now: now).first
     }
 
     private var subtitle: String {
         guard let first = entries.first else { return "" }
+        if entries.count == 1, first.kind != .birthday {
+            let what = first.ageTurning(from: now).map { first.kind.yearsText($0) } ?? first.occasion
+            return days == 0
+                ? "\(what) · \(String(localized: "Today"))"
+                : "\(what) · \(BirthdayFormat.nextDay(first, now: now))"
+        }
         if entries.count == 1, let age = first.ageTurning(from: now) {
             return days == 0
                 ? String(localized: "Turns \(age) today 🎉")

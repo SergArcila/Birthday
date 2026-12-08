@@ -175,17 +175,17 @@ private struct DayCell: View {
             Text(date.formatted(.dateTime.day()))
                 .font(.body.weight(isToday || isSelected ? .semibold : .regular))
                 .monospacedDigit()
-                .foregroundStyle(isSelected ? Color.white : isToday ? Color.accentColor : Color.primary)
+                .foregroundStyle(isSelected ? AnyShapeStyle(.white) : isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                 .frame(width: 36, height: 36)
                 .background {
                     if isSelected {
-                        Circle().fill(Color.accentColor)
+                        Circle().fill(.tint)
                     } else if birthdays > 0 {
-                        Circle().fill(Color.accentColor.opacity(0.12))
+                        Circle().fill(.tint.opacity(0.12))
                     }
                 }
             Circle()
-                .fill(birthdays > 0 ? Color.accentColor : .clear)
+                .fill(birthdays > 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear))
                 .frame(width: 5, height: 5)
         }
         .frame(maxWidth: .infinity)

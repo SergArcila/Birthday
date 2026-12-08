@@ -39,6 +39,29 @@ enum DemoData {
     }
 
     static func entries(now: Date, calendar: Calendar = .current) -> [BirthdayEntry] {
+        birthdays(now: now, calendar: calendar) + [anniversary(now: now, calendar: calendar)]
+    }
+
+    /// Mom & Dad's anniversary, 33 days out (a Pro feature in the screenshots).
+    private static func anniversary(now: Date, calendar: Calendar) -> BirthdayEntry {
+        let date = calendar.date(byAdding: .day, value: 33, to: now) ?? now
+        let c = calendar.dateComponents([.month, .day], from: date)
+        return BirthdayEntry(source: .manual(id: id(99)), firstName: "Mom & Dad", lastName: "",
+                             month: c.month ?? 1, day: c.day ?? 1, year: 1991, kind: .anniversary)
+    }
+
+    /// Mom's gift list.
+    static func gifts(now: Date, calendar: Calendar = .current) -> [String: [GiftItem]] {
+        let year = calendar.component(.year, from: now)
+        return [featuredID: [
+            GiftItem(title: "Dozen red roses", status: .bought, year: year, price: 45),
+            GiftItem(title: "Dark chocolate tasting box"),
+            GiftItem(title: "Gardening hat"),
+            GiftItem(title: "Cashmere scarf", status: .given, year: year - 1, price: 80),
+        ]]
+    }
+
+    private static func birthdays(now: Date, calendar: Calendar) -> [BirthdayEntry] {
         people.enumerated().map { i, p in
             let date = calendar.date(byAdding: .day, value: p.2, to: now) ?? now
             let c = calendar.dateComponents([.month, .day, .year], from: date)

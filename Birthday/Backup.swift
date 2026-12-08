@@ -2,7 +2,7 @@
 //  Backup.swift
 //  Birthday
 //
-//  Export / import of what only lives in this app: "In App Only" birthdays and notes.
+//  Export / import of what only lives in this app: "In App Only" birthdays, notes and gift lists.
 //  (Contacts birthdays are already backed up by Contacts / iCloud.)
 //
 //  The file is plain JSON the user saves wherever they like (Files, iCloud Drive, AirDrop).
@@ -24,20 +24,38 @@ struct BirthdayBackup: Codable, Equatable {
         var text: String
     }
 
+    /// A person's gift list, matched like notes.
+    struct GiftList: Codable, Equatable {
+        var entryID: String
+        var name: String
+        var month: Int
+        var day: Int
+        var items: [GiftItem]
+    }
+
     var version = 1
     var exportedAt: Date
     var manual: [ManualBirthday]
     var notes: [Note]
+    /// Added later; missing in older backups.
+    var gifts: [GiftList]?
 
     static func make(manual: [ManualBirthday], entries: [BirthdayEntry],
-                     notes: [String: String], now: Date = Date()) -> BirthdayBackup {
+                     notes: [String: String], gifts: [String: [GiftItem]] = [:],
+                     now: Date = Date()) -> BirthdayBackup {
         let byID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let exportedNotes = notes.compactMap { id, text -> Note? in
             guard let e = byID[id] else { return nil }   // person no longer exists
             return Note(entryID: id, name: e.fullName, month: e.month, day: e.day, text: text)
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        return BirthdayBackup(exportedAt: now, manual: manual, notes: exportedNotes)
+        let exportedGifts = gifts.compactMap { id, items -> GiftList? in
+            guard let e = byID[id], !items.isEmpty else { return nil }
+            return GiftList(entryID: id, name: e.fullName, month: e.month, day: e.day, items: items)
+        }
+        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return BirthdayBackup(exportedAt: now, manual: manual, notes: exportedNotes,
+                              gifts: exportedGifts.isEmpty ? nil : exportedGifts)
     }
 
     func encoded() throws -> Data {
@@ -58,12 +76,15 @@ struct BirthdayBackup: Codable, Equatable {
         var notes: [String: String]
         var addedBirthdays: Int
         var importedNotes: Int
+        var gifts: [String: [GiftItem]] = [:]
+        var importedGifts = 0
     }
 
     /// Adds birthdays that aren't already here (same id, or same name + date) and attaches
     /// notes to the matching person. Existing notes are kept; a different imported note is appended.
     func merge(intoManual currentManual: [ManualBirthday], entries: [BirthdayEntry],
-               notes currentNotes: [String: String]) -> MergeResult {
+               notes currentNotes: [String: String],
+               gifts currentGifts: [String: [GiftItem]] = [:]) -> MergeResult {
         var manual = currentManual
         var known = Set(entries.map(\.dedupeKey))
         let knownIDs = Set(currentManual.map(\.id))
@@ -80,19 +101,35 @@ struct BirthdayBackup: Codable, Equatable {
         let ids = Set(everyone.map(\.id))
         let idByKey = Dictionary(everyone.map { ($0.dedupeKey, $0.id) }, uniquingKeysWith: { a, _ in a })
 
+        func target(_ entryID: String, _ name: String, _ month: Int, _ day: Int) -> String? {
+            let key = BirthdayEntry(source: .manual(id: UUID()), firstName: name, lastName: "",
+                                    month: month, day: day, year: nil).dedupeKey
+            return ids.contains(entryID) ? entryID : idByKey[key]
+        }
+
         var notes = currentNotes
         var imported = 0
         for note in self.notes {
-            let key = BirthdayEntry(source: .manual(id: UUID()), firstName: note.name, lastName: "",
-                                    month: note.month, day: note.day, year: nil).dedupeKey
-            guard let target = ids.contains(note.entryID) ? note.entryID : idByKey[key] else { continue }
+            guard let target = target(note.entryID, note.name, note.month, note.day) else { continue }
             let existing = notes[target]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let incoming = note.text.trimmingCharacters(in: .whitespacesAndNewlines)
             if incoming.isEmpty || existing == incoming || existing.contains(incoming) { continue }
             notes[target] = existing.isEmpty ? note.text : existing + "\n" + note.text
             imported += 1
         }
-        return MergeResult(manual: manual, notes: notes, addedBirthdays: added, importedNotes: imported)
+        var gifts = currentGifts
+        var importedGifts = 0
+        for list in self.gifts ?? [] {
+            guard let target = target(list.entryID, list.name, list.month, list.day) else { continue }
+            var existing = gifts[target] ?? []
+            for item in list.items where !existing.contains(where: { $0.id == item.id }) {
+                existing.append(item)
+                importedGifts += 1
+            }
+            gifts[target] = existing
+        }
+        return MergeResult(manual: manual, notes: notes, addedBirthdays: added, importedNotes: imported,
+                           gifts: gifts, importedGifts: importedGifts)
     }
 }
 

@@ -67,6 +67,7 @@ final class AppRouter {
 enum NotificationKeys {
     static let entryIDs = "entryIDs"
     static let messageNumber = "messageNumber"
+    static let messageBody = "messageBody"
     static let messageCategory = "BIRTHDAY_MESSAGE"
     static let messageAction = "MESSAGE"
 

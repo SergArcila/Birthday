@@ -54,9 +54,17 @@ FILL IN THE GAPS
 • Missing Birthdays lists contacts without a birthday so you can add them in seconds
 • Add birthdays to a contact, create a new contact, or keep a birthday only in the app
 
+BIRTHDAY PRO (one-time purchase, no subscription)
+• Color themes for the app and widgets
+• Alternate Home Screen icons
+• Per-person reminders: an earlier heads-up for the people who matter most
+• Message templates: send your wishes in one tap
+• Gift tracker: ideas, bought and given, year after year
+• Anniversaries and other yearly dates
+
 PRIVATE BY DESIGN
 • No account, no ads, no analytics, no tracking
-• The app makes no network connections; your contacts never leave your iPhone
+• Your contacts, notes and gift lists never leave your iPhone
 • Export a backup of your notes and in-app birthdays to a file you keep
 
 Available in English and Spanish.
@@ -130,15 +138,36 @@ recordatorio,regalo,ideas,contactos,widget,aniversario,calendario,notas,familia,
 
 ## Pricing and availability
 
-- Price: Free (or your choice)
+- Price: **Free** (Birthday Pro and tips are In-App Purchases)
 - Availability: all countries, or pick a few to start
+
+## In-App Purchases
+
+Before these can be sold: App Store Connect → **Business** → sign the **Paid Apps Agreement** and fill in banking and tax. Also apply for the **App Store Small Business Program** (15% commission instead of 30%).
+
+Create each one under your app → **Monetization → In-App Purchases** with exactly these product IDs (they must match `Config/Birthday.storekit` and `Birthday/Purchases.swift`):
+
+| Product ID | Type | Reference name | Display name | Price |
+|---|---|---|---|---|
+| `SergioArcila.Birthday.pro` | Non-Consumable | Birthday Pro | Birthday Pro | $4.99 |
+| `SergioArcila.Birthday.tip.small` | Consumable | Tip – Coffee | Coffee ☕️ | $0.99 |
+| `SergioArcila.Birthday.tip.medium` | Consumable | Tip – Cupcake | Cupcake 🧁 | $2.99 |
+| `SergioArcila.Birthday.tip.large` | Consumable | Tip – Birthday Cake | Birthday Cake 🎂 | $4.99 |
+
+Descriptions:
+- Pro: "Themes, app icons, gift tracker, message templates, per-person reminders and anniversaries."
+- Tips: "A tip to support the developer. Unlocks nothing."
+
+Turn on **Family Sharing** for Birthday Pro. Each IAP needs a review screenshot: use the Birthday Pro screen (Settings → Birthday Pro) and the Tip Jar (bottom of Settings). Submit the IAPs **together with the app version** the first time (check them under "In-App Purchases and Subscriptions" on the version page).
 
 ## App Review information
 
 - **Sign-in required:** No
 - **Notes for the reviewer:**
 
-  > Birthday lists upcoming birthdays from the user's Contacts and schedules local reminders. All data stays on the device; the app makes no network requests and has no account.
+  > Birthday lists upcoming birthdays from the user's Contacts and schedules local reminders. All data stays on the device and there is no account. The only network use is StoreKit, for the optional In-App Purchases.
+  >
+  > Birthday Pro (non-consumable, one-time) unlocks themes, app icons, per-person reminders, message templates, a gift tracker and anniversaries. Open it from Settings → Birthday Pro; "Restore Purchases" is on that screen and in Settings. The Tip Jar at the bottom of Settings offers optional consumable tips that unlock nothing.
   >
   > To try it: allow Contacts access (the simulator/test device's sample contacts work), or tap + → "In App Only" to add a birthday without Contacts. Settings → "Send test notification" shows a reminder after about 5 seconds. Widgets: touch and hold the Home Screen → Edit → Add Widget → Birthday.
   >
