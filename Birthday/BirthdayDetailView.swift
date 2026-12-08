@@ -25,88 +25,118 @@ struct BirthdayDetailView: View {
         let days = entry.daysUntilNext(from: store.now)
         return List {
             Section {
-                VStack(spacing: 8) {
-                    Text(initials(entry))
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(.white)
-                        .frame(width: 88, height: 88)
-                        .background(Circle().fill(LinearGradient(colors: [.pink, .orange],
-                                                                 startPoint: .topLeading, endPoint: .bottomTrailing)))
-                    Text(entry.fullName).font(.title2.bold()).multilineTextAlignment(.center)
-                    Text(BirthdayFormat.countdown(days))
-                        .font(.headline)
-                        .foregroundStyle(days == 0 ? .pink : .secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .listRowBackground(Color.clear)
+                header(entry, days: days)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
             }
 
             Section {
                 LabeledContent("Birthday", value: birthdayText(entry))
+                if let next = entry.nextOccurrence(from: store.now) {
+                    LabeledContent("Next", value: BirthdayFormat.longDay(next))
+                }
                 if let age = entry.ageTurning(from: store.now) {
                     LabeledContent(days == 0 ? "Turns today" : "Turns", value: "\(age)")
                 }
-                LabeledContent("Source", value: entry.isManual ? String(localized: "Added in app") : String(localized: "Contacts"))
+                LabeledContent("Saved in", value: entry.isManual ? String(localized: "This app") : String(localized: "Contacts"))
             }
 
-            Section {
-                messageButton(entry)
-            } footer: {
-                if entry.phoneNumbers.isEmpty {
-                    Text("Add a phone number to this person in Contacts to message them from here.")
-                }
-            }
-        }
-        .navigationTitle(entry.firstName.isEmpty ? entry.fullName : entry.firstName)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") {
-                    if let id = entry.manualId {
-                        editingManual = ManualStore.load().first { $0.id == id }
-                    } else if let cid = entry.contactId {
-                        editingContact = ContactID(id: cid)
+            if entry.phoneNumbers.count > 1 {
+                Section("Phone") {
+                    ForEach(entry.phoneNumbers, id: \.self) { number in
+                        HStack {
+                            Text(number)
+                            Spacer()
+                            if let url = Messaging.smsURL(number) {
+                                Button { openURL(url) } label: { Image(systemName: "message.fill") }
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel("Message \(number)")
+                            }
+                        }
                     }
                 }
             }
         }
+        .contentMargins(.top, 0, for: .scrollContent)
+        .navigationTitle(entry.firstName.isEmpty ? entry.fullName : entry.firstName)
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
         .sheet(item: $editingContact, onDismiss: { Task { await store.reload() } }) {
             ContactBirthdayEditorView(contactId: $0.id)
         }
     }
 
-    @ViewBuilder
-    private func messageButton(_ entry: BirthdayEntry) -> some View {
-        let label = Label("Message", systemImage: "message.fill")
-        if entry.phoneNumbers.count > 1 {
-            Menu {
-                ForEach(entry.phoneNumbers, id: \.self) { number in
-                    Button(number) { openMessages(number) }
+    private func header(_ entry: BirthdayEntry, days: Int) -> some View {
+        VStack(spacing: 14) {
+            AvatarView(entry: entry, size: 112)
+            VStack(spacing: 4) {
+                Text(entry.fullName)
+                    .font(.title.bold())
+                    .multilineTextAlignment(.center)
+                Text(countdownText(days))
+                    .font(.headline)
+                    .foregroundStyle(days == 0 ? Color.accentColor : .secondary)
+            }
+
+            GlassEffectContainer(spacing: 12) {
+                HStack(spacing: 12) {
+                    actionButton("Message", systemImage: "message.fill",
+                                 url: entry.phoneNumbers.first.flatMap(Messaging.smsURL))
+                    actionButton("Call", systemImage: "phone.fill",
+                                 url: entry.phoneNumbers.first.flatMap(Messaging.telURL))
+                    Button { edit(entry) } label: {
+                        actionLabel("Edit", systemImage: "pencil")
+                    }
+                    .buttonStyle(.glass)
                 }
-            } label: { label }
-        } else {
-            Button { entry.phoneNumbers.first.map(openMessages) } label: { label }
-                .disabled(entry.phoneNumbers.isEmpty)
+            }
+            if entry.phoneNumbers.isEmpty {
+                Text("Add a phone number in Contacts to message or call from here.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+    }
+
+    private func actionButton(_ title: LocalizedStringKey, systemImage: String, url: URL?) -> some View {
+        Button { if let url { openURL(url) } } label: {
+            actionLabel(title, systemImage: systemImage)
+        }
+        .buttonStyle(.glass)
+        .disabled(url == nil)
+    }
+
+    private func actionLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage).font(.title3)
+            Text(title).font(.caption.weight(.medium))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+    }
+
+    private func countdownText(_ days: Int) -> String {
+        switch days {
+        case 0: String(localized: "Birthday today 🎉")
+        case 1: String(localized: "Tomorrow")
+        default: String(localized: "\(days) days to go")
         }
     }
 
-    private func openMessages(_ number: String) {
-        let allowed = Set("+0123456789")
-        let digits = number.filter { allowed.contains($0) }
-        guard !digits.isEmpty, let url = URL(string: "sms:\(digits)") else { return }
-        openURL(url)
+    private func edit(_ entry: BirthdayEntry) {
+        if let id = entry.manualId {
+            editingManual = ManualStore.load().first { $0.id == id }
+        } else if let cid = entry.contactId {
+            editingContact = ContactID(id: cid)
+        }
     }
 
     private func birthdayText(_ entry: BirthdayEntry) -> String {
         let md = BirthdayFormat.monthDay(entry)
         guard let year = entry.year else { return md }
         return "\(md), \(year)"
-    }
-
-    private func initials(_ entry: BirthdayEntry) -> String {
-        let letters = [entry.firstName, entry.lastName].compactMap(\.first).map(String.init)
-        return letters.isEmpty ? "🎂" : letters.joined().uppercased()
     }
 }

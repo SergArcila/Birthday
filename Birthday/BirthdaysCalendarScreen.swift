@@ -2,185 +2,203 @@
 //  BirthdaysCalendarScreen.swift
 //  Birthday
 //
-//  Created by Sergio Arcila on 8/19/25.
+//  Native SwiftUI month calendar (no third-party dependency). Days with birthdays
+//  get a dot; tap a day to see who's celebrating.
 //
 
 import SwiftUI
-import FSCalendar
 
 struct BirthdaysCalendarScreen: View {
-    // Pass from ContentView
-    let entries: [BirthdayEntry]
+    @Environment(BirthdayStore.self) private var store
 
-    // Real selected date (current year)
-    @State private var selectedDate: Date? = Calendar.autoupdatingCurrent.startOfDay(for: Date())
+    @State private var month: Date = Calendar.current.startOfMonth(for: Date())
+    @State private var selected: Date = Calendar.current.startOfDay(for: Date())
+    @State private var direction: Edge = .trailing
 
-    // Build a map of birthdays keyed by *normalized* date (year 2000)
-    private var eventsByDay: [Date: [String]] {
-        let cal = Calendar.autoupdatingCurrent
-        var dict: [Date: [String]] = [:]
-
-        func add(_ name: String, _ month: Int, _ day: Int) {
-            if let d = cal.date(from: DateComponents(year: 2000, month: month, day: day)) {
-                let key = cal.startOfDay(for: d)
-                dict[key, default: []].append(name)
-            }
-        }
-
-        entries.forEach { add($0.fullName, $0.month, $0.day) }
-        return dict.mapValues { $0.sorted() }
-    }
-
-    // Set of normalized dates for FSCalendar event dots
-    private var datesWithEvents: Set<Date> {
-        Set(eventsByDay.keys)
-    }
-
-    // Helper: normalize any date to year 2000 for lookup in eventsByDay
-    private func normalizedKey(for date: Date) -> Date {
-        let cal = Calendar.autoupdatingCurrent
-        let c = cal.dateComponents([.month, .day], from: date)
-        return cal.date(from: DateComponents(year: 2000, month: c.month, day: c.day))!
-    }
+    private var calendar: Calendar { .current }
 
     var body: some View {
-        VStack(spacing: 12) {
-            // Calendar in a soft card (works in light/dark)
-            FSCalendarWrapper(
-                datesWithEvents: datesWithEvents,
-                selectedDate: $selectedDate
-            )
-            .frame(height: 360)
-            .padding(.top, 8)
-            .padding(.horizontal)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(Color(uiColor: .secondarySystemBackground))
-            )
-            .padding(.horizontal)
-            // Day details (THIS IS INSIDE BODY)
-            Group {
-                if let sel = selectedDate {
-                    let names = eventsByDay[normalizedKey(for: sel)] ?? []
-                    if names.isEmpty {
-                        ContentUnavailableView("No birthdays on this day", systemImage: "gift")
+        NavigationStack {
+            List {
+                Section {
+                    monthCard
+                        .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                }
+
+                Section {
+                    let people = NotificationScheduler.celebrating(on: selected, in: store.entries, calendar: calendar)
+                    if people.isEmpty {
+                        Text("No birthdays")
+                            .foregroundStyle(.secondary)
                     } else {
-                        List(names, id: \.self) { Text($0) }
+                        ForEach(people) { entry in
+                            NavigationLink(value: entry.id) {
+                                BirthdayRow(entry: entry, now: store.now)
+                            }
+                        }
                     }
-                } else {
-                    ContentUnavailableView("No birthdays on this day", systemImage: "gift")
+                } header: {
+                    Text(BirthdayFormat.longDay(selected))
+                        .font(.title3.bold())
+                        .foregroundStyle(.primary)
+                        .textCase(nil)
+                }
+            }
+            .navigationTitle("Calendar")
+            .navigationDestination(for: String.self) { BirthdayDetailView(entryID: $0) }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Today") { jump(to: store.now) }
+                        .disabled(calendar.isDate(selected, inSameDayAs: store.now)
+                                  && calendar.isDate(month, equalTo: store.now, toGranularity: .month))
                 }
             }
         }
-        .navigationTitle("Calendar")
+    }
+
+    // MARK: - Month card
+
+    private var monthCard: some View {
+        VStack(spacing: 14) {
+            HStack {
+                Text(month.formatted(.dateTime.month(.wide).year()))
+                    .font(.title2.bold())
+                    .contentTransition(.numericText())
+                Spacer()
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) {
+                        Button { change(by: -1) } label: { Image(systemName: "chevron.left").frame(width: 20, height: 20) }
+                            .accessibilityLabel("Previous month")
+                        Button { change(by: 1) } label: { Image(systemName: "chevron.right").frame(width: 20, height: 20) }
+                            .accessibilityLabel("Next month")
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                }
+            }
+
+            HStack(spacing: 0) {
+                ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+                    Text(symbol)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+
+            grid
+                .id(month)
+                .transition(.push(from: direction))
+        }
+        .gesture(
+            DragGesture(minimumDistance: 30).onEnded { value in
+                if value.translation.width < -40 { change(by: 1) }
+                if value.translation.width > 40 { change(by: -1) }
+            }
+        )
+    }
+
+    private var grid: some View {
+        let days = daysInMonth
+        let birthdays = birthdayCounts(for: days)
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
+            ForEach(0..<leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 44) }
+            ForEach(days, id: \.self) { day in
+                DayCell(date: day,
+                        isSelected: calendar.isDate(day, inSameDayAs: selected),
+                        isToday: calendar.isDate(day, inSameDayAs: store.now),
+                        birthdays: birthdays[day] ?? 0)
+                    .onTapGesture {
+                        withAnimation(.snappy) { selected = day }
+                    }
+            }
+        }
+    }
+
+    // MARK: - Date helpers
+
+    private var weekdaySymbols: [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        return Array(symbols[first...] + symbols[..<first])
+    }
+
+    private var daysInMonth: [Date] {
+        guard let range = calendar.range(of: .day, in: .month, for: month) else { return [] }
+        return range.compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: month) }
+    }
+
+    private var leadingBlanks: Int {
+        (calendar.component(.weekday, from: month) - calendar.firstWeekday + 7) % 7
+    }
+
+    private func birthdayCounts(for days: [Date]) -> [Date: Int] {
+        var counts: [Date: Int] = [:]
+        for day in days {
+            let n = store.entries.filter {
+                BirthdayMath.isCelebrated(month: $0.month, day: $0.day, on: day, calendar: calendar)
+            }.count
+            if n > 0 { counts[day] = n }
+        }
+        return counts
+    }
+
+    private func change(by months: Int) {
+        guard let next = calendar.date(byAdding: .month, value: months, to: month) else { return }
+        direction = months > 0 ? .trailing : .leading
+        withAnimation(.snappy) {
+            month = next
+            if !calendar.isDate(selected, equalTo: next, toGranularity: .month) {
+                selected = next
+            }
+        }
+    }
+
+    private func jump(to date: Date) {
+        let target = calendar.startOfMonth(for: date)
+        direction = target > month ? .trailing : .leading
+        withAnimation(.snappy) {
+            month = target
+            selected = calendar.startOfDay(for: date)
+        }
     }
 }
 
+private struct DayCell: View {
+    let date: Date
+    let isSelected: Bool
+    let isToday: Bool
+    let birthdays: Int
 
-
-// MARK: - FSCalendar -> SwiftUI wrapper (stable, no flicker)
-import SwiftUI
-import FSCalendar
-
-struct FSCalendarWrapper: UIViewRepresentable {
-    var datesWithEvents: Set<Date>       // normalized (year 2000)
-    @Binding var selectedDate: Date?     // real date
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeUIView(context: Context) -> FSCalendar {
-        let cal = FSCalendar()
-        cal.delegate = context.coordinator
-        cal.dataSource = context.coordinator
-        cal.scope = .month
-        cal.allowsMultipleSelection = false
-
-        configureAppearance(cal, trait: cal.traitCollection)// 👈 set colors once
-        return cal
-    }
-
-    func updateUIView(_ uiView: FSCalendar, context: Context) {
-        // Reload events only if they changed (prevents ghost taps)
-        if context.coordinator.updateCachedEvents(with: datesWithEvents) {
-            uiView.reloadData()
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(date.formatted(.dateTime.day()))
+                .font(.body.weight(isToday || isSelected ? .semibold : .regular))
+                .monospacedDigit()
+                .foregroundStyle(isSelected ? Color.white : isToday ? Color.accentColor : Color.primary)
+                .frame(width: 36, height: 36)
+                .background {
+                    if isSelected {
+                        Circle().fill(Color.accentColor)
+                    } else if birthdays > 0 {
+                        Circle().fill(Color.accentColor.opacity(0.12))
+                    }
+                }
+            Circle()
+                .fill(birthdays > 0 ? Color.accentColor : .clear)
+                .frame(width: 5, height: 5)
         }
-
-        // 👇 Re-apply colors if Light/Dark changed
-        if context.coordinator.style != uiView.traitCollection.userInterfaceStyle {
-            configureAppearance(uiView, trait: uiView.traitCollection)
-            context.coordinator.style = uiView.traitCollection.userInterfaceStyle
-        }
-
-        if let date = selectedDate {
-            if !Calendar.autoupdatingCurrent.isDate(uiView.currentPage, equalTo: date, toGranularity: .month) {
-                uiView.setCurrentPage(date, animated: false)
-            }
-            if uiView.selectedDate != date {
-                uiView.select(date)
-            }
-        }
-    }
-
-    /// Centralized appearance that works in Light/Dark
-    private func configureAppearance(_ cal: FSCalendar, trait: UITraitCollection) {
-        cal.backgroundColor = .clear
-
-        // Header / weekdays
-        cal.appearance.headerDateFormat   = "MMMM yyyy"
-        cal.appearance.headerTitleColor   = .label
-        cal.appearance.weekdayTextColor   = .secondaryLabel
-
-        // Day numbers
-        cal.appearance.titleDefaultColor      = .label
-        cal.appearance.titleWeekendColor      = .secondaryLabel
-        cal.appearance.titlePlaceholderColor  = .tertiaryLabel   // other-month days
-
-        // Today / selection
-        cal.appearance.todayColor             = .systemGray5     // subtle circle in both modes
-        cal.appearance.titleTodayColor        = .label
-        cal.appearance.selectionColor         = .systemBlue      // filled circle
-        cal.appearance.titleSelectionColor    = .white
-        cal.appearance.todaySelectionColor    = .systemBlue      // today when selected
-
-        // Event dots
-        cal.appearance.eventDefaultColor      = .systemPink
-        cal.appearance.eventSelectionColor    = .white
-    }
-
-    final class Coordinator: NSObject, FSCalendarDelegate, FSCalendarDataSource, FSCalendarDelegateAppearance {
-        let parent: FSCalendarWrapper
-        let cal = Calendar.autoupdatingCurrent
-        var style: UIUserInterfaceStyle = .unspecified
-        private var cachedHash: Int = 0
-
-        init(_ parent: FSCalendarWrapper) { self.parent = parent }
-
-        // Stable hash, so we reload only when needed
-        func updateCachedEvents(with set: Set<Date>) -> Bool {
-            var hasher = Hasher()
-            set.sorted().forEach { hasher.combine($0.timeIntervalSinceReferenceDate) }
-            let newHash = hasher.finalize()
-            let changed = (newHash != cachedHash)
-            cachedHash = newHash
-            return changed
-        }
-
-        // Dots: normalize only for lookup
-        func calendar(_ calendar: FSCalendar, numberOfEventsFor date: Date) -> Int {
-            let key = normalize(date)
-            return parent.datesWithEvents.contains(key) ? 1 : 0
-        }
-
-        func calendar(_ calendar: FSCalendar, didSelect date: Date, at monthPosition: FSCalendarMonthPosition) {
-            if monthPosition != .current { calendar.setCurrentPage(date, animated: true) }
-            parent.selectedDate = cal.startOfDay(for: date)
-        }
-
-        private func normalize(_ date: Date) -> Date {
-            let c = cal.dateComponents([.month, .day], from: date)
-            return cal.date(from: DateComponents(year: 2000, month: c.month, day: c.day))!
-        }
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
+        .accessibilityValue(birthdays > 0 ? Text("\(birthdays) birthdays") : Text(""))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-
+extension Calendar {
+    func startOfMonth(for date: Date) -> Date {
+        self.date(from: dateComponents([.year, .month], from: date)) ?? startOfDay(for: date)
+    }
+}

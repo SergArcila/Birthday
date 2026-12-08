@@ -8,7 +8,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(BirthdayStore.self) private var store
     @Environment(\.openURL) private var openURL
-    @Environment(\.dismiss) private var dismiss
 
     @AppStorage(NotificationSettings.enabledKey) private var enabled = true
     @AppStorage(NotificationSettings.minutesKey) private var minutes = NotificationSettings.defaultMinutes
@@ -22,13 +21,19 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Birthday reminders", isOn: $enabled)
+                    Toggle(isOn: $enabled) {
+                        Label("Birthday reminders", systemImage: "bell.badge.fill")
+                    }
                     if enabled {
-                        DatePicker("Reminder time", selection: timeBinding, displayedComponents: .hourAndMinute)
-                        Picker("Heads-up", selection: $headsUpDays) {
+                        DatePicker(selection: timeBinding, displayedComponents: .hourAndMinute) {
+                            Label("Reminder time", systemImage: "clock")
+                        }
+                        Picker(selection: $headsUpDays) {
                             ForEach(NotificationSettings.headsUpChoices, id: \.self) { days in
                                 Text(headsUpLabel(days)).tag(days)
                             }
+                        } label: {
+                            Label("Heads-up", systemImage: "calendar.badge.clock")
                         }
                     }
                 } header: {
@@ -48,8 +53,10 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button("Send test notification") { Task { await sendTest() } }
-                        .disabled(!enabled)
+                    Button { Task { await sendTest() } } label: {
+                        Label("Send test notification", systemImage: "paperplane")
+                    }
+                    .disabled(!enabled)
                     if let testMessage {
                         Text(testMessage).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -58,12 +65,17 @@ struct SettingsView: View {
                         Text("\(pendingCount) upcoming reminders scheduled.")
                     }
                 }
+
+                Section {
+                    Label("Everything stays on this iPhone. No accounts, no tracking, no network.", systemImage: "lock.shield")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    LabeledContent("Version", value: appVersion)
+                } header: {
+                    Text("Privacy")
+                }
             }
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
             .task { await refreshStatus() }
             .onChange(of: enabled) { _, isOn in
                 Task {
@@ -74,6 +86,13 @@ struct SettingsView: View {
             .onChange(of: minutes) { Task { await applyChanges() } }
             .onChange(of: headsUpDays) { Task { await applyChanges() } }
         }
+    }
+
+    private var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(version) (\(build))"
     }
 
     private var timeBinding: Binding<Date> {

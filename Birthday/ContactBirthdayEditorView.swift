@@ -19,7 +19,7 @@ struct ContactBirthdayEditorView: View {
     @State private var personName: String = ""
     @State private var month: Int = 1
     @State private var day: Int = 1
-    @State private var yearText: String = ""
+    @State private var year: Int?
     @State private var errorText: String?
 
     @State private var confirmRemove = false
@@ -32,23 +32,25 @@ struct ContactBirthdayEditorView: View {
                     Section("Contact") { Text(personName).font(.headline) }
                 }
                 Section("Birthday") {
-                    Picker("Month", selection: $month) { ForEach(1...12, id:\.self) { Text("\($0)") } }
-                    Picker("Day", selection: $day) { ForEach(1...31, id:\.self) { Text("\($0)") } }
-                    TextField("Year (optional)", text: $yearText).keyboardType(.numberPad)
+                    BirthdayDateFields(month: $month, day: $day, year: $year)
                 }
                 if let err = errorText {
                     Section { Text(err).foregroundStyle(.red).font(.footnote) }
                 }
-                Section("Danger Zone") {
+                Section {
                     Button("Remove Birthday", role: .destructive) { confirmRemove = true }
                     Button("Delete Contact", role: .destructive) { confirmDelete = true }
                 }
             }
+            .clampingDay(month: month, day: $day, year: year)
             .navigationTitle("Edit Birthday")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(day < 1 || day > 31)
+                    Button("Save", systemImage: "checkmark") { save() }
                 }
             }
             .task { load() }
@@ -69,7 +71,7 @@ struct ContactBirthdayEditorView: View {
             personName = "\(lite.givenName) \(lite.familyName)".trimmingCharacters(in: .whitespaces)
             month = lite.month ?? 1
             day = lite.day ?? 1
-            yearText = lite.year.map(String.init) ?? ""
+            year = BirthdayMath.sanitizedYear(lite.year)
         } catch {
             errorText = "Could not load contact."
         }
@@ -78,7 +80,7 @@ struct ContactBirthdayEditorView: View {
     private func save() {
         do {
             try ContactsProvider.updateContactBirthday(identifier: contactId,
-                                                       month: month, day: day, year: Int(yearText))
+                                                       month: month, day: day, year: year)
             onSaved?()
             dismiss()
         } catch {

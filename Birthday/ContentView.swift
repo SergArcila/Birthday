@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  Birthday
 //
-//  Created by Sergio Arcila on 8/19/25.
+//  Upcoming tab: hero card with today's / the next birthdays, then sections.
 //
 
 import SwiftUI
@@ -12,9 +12,7 @@ struct ContentView: View {
     @Environment(BirthdayStore.self) private var store
     @Environment(\.openURL) private var openURL
 
-    @State private var searchText = ""
     @State private var showAddSheet = false
-    @State private var showSettings = false
     @State private var editingManual: ManualBirthday?
     @State private var editingContact: ContactID?
 
@@ -22,105 +20,117 @@ struct ContentView: View {
         NavigationStack {
             List {
                 if store.contactsDenied {
-                    contactsDeniedRow
+                    contactsDeniedCard
                 }
 
-                if store.entries.isEmpty {
-                    if store.hasLoaded {
-                        ContentUnavailableView(
-                            "No birthdays yet",
-                            systemImage: "gift",
-                            description: Text("Add birthdays in Contacts or tap + to add one.")
-                        )
-                    }
-                } else if !searchText.isEmpty && filtered.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
-                } else {
-                    let sections = BirthdaySection.group(filtered, now: store.now)
-                    if searchText.isEmpty {
-                        todayHeader(count: sections.first { $0.kind == .today }?.entries.count ?? 0)
-                    }
-                    ForEach(sections) { section in
-                        Section(section.kind.title) {
-                            ForEach(section.entries) { entry in
-                                NavigationLink(value: entry.id) {
-                                    BirthdayRow(entry: entry, now: store.now)
-                                }
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    swipeActions(for: entry)
+                if let hero = heroGroup {
+                    HeroCard(entries: hero.entries, days: hero.days, now: store.now)
+                        .overlay {
+                            if hero.entries.count == 1 {
+                                NavigationLink(value: hero.entries[0].id) { EmptyView() }.opacity(0)
+                            }
+                        }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+
+                ForEach(BirthdaySection.group(store.entries, now: store.now)) { section in
+                    Section {
+                        ForEach(section.entries) { entry in
+                            NavigationLink(value: entry.id) {
+                                BirthdayRow(entry: entry, now: store.now)
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                trailingActions(for: entry)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let number = entry.phoneNumbers.first, let url = Messaging.smsURL(number) {
+                                    Button { openURL(url) } label: { Label("Message", systemImage: "message.fill") }
+                                        .tint(.green)
                                 }
                             }
                         }
+                    } header: {
+                        Text(section.kind.title)
+                            .font(.title3.bold())
+                            .foregroundStyle(.primary)
+                            .textCase(nil)
                     }
                 }
             }
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(.compact)
+            .overlay { emptyState }
             .navigationTitle("Birthdays")
-            .navigationDestination(for: String.self) { id in
-                BirthdayDetailView(entryID: id)
-            }
-            .searchable(text: $searchText, prompt: "Search names")
+            .navigationSubtitle(subtitle)
+            .navigationDestination(for: String.self) { BirthdayDetailView(entryID: $0) }
             .refreshable { await store.reload() }
-            .overlay {
-                if !store.hasLoaded { ProgressView() }
-            }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showAddSheet = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Add birthday")
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink {
-                        BirthdaysCalendarScreen(entries: store.entries)
-                    } label: { Image(systemName: "calendar") }
-                        .accessibilityLabel("Calendar")
-                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
-                }
             }
         }
-        .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showAddSheet, onDismiss: reload) { AddBirthdaySheet() }
         .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
         .sheet(item: $editingContact, onDismiss: reload) { ContactBirthdayEditorView(contactId: $0.id) }
     }
 
-    private func reload() { Task { await store.reload() } }
-
-    private var filtered: [BirthdayEntry] {
-        let q = searchText.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return store.entries }
-        return store.entries.filter {
-            $0.fullName.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
-    }
-
     // MARK: - Pieces
 
+    private func reload() { Task { await store.reload() } }
+
+    /// Everyone celebrating on the soonest upcoming day.
+    private var heroGroup: (entries: [BirthdayEntry], days: Int)? {
+        let withDays = store.entries.map { ($0, $0.daysUntilNext(from: store.now)) }
+        guard let soonest = withDays.map(\.1).min() else { return nil }
+        let people = withDays.filter { $0.1 == soonest }.map(\.0)
+            .sorted { $0.fullName.localizedStandardCompare($1.fullName) == .orderedAscending }
+        return (people, soonest)
+    }
+
+    private var subtitle: String {
+        guard store.hasLoaded, !store.entries.isEmpty else { return "" }
+        let soon = store.entries.filter { $0.daysUntilNext(from: store.now) <= 30 }.count
+        return soon == 0
+            ? String(localized: "\(store.entries.count) people")
+            : String(localized: "\(soon) in the next 30 days")
+    }
+
     @ViewBuilder
-    private func todayHeader(count: Int) -> some View {
-        if count > 0 {
-            TodayBanner(count: count)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+    private var emptyState: some View {
+        if !store.hasLoaded {
+            ProgressView()
+        } else if store.entries.isEmpty {
+            ContentUnavailableView {
+                Label("No birthdays yet", systemImage: "gift")
+            } description: {
+                Text("Add birthdays in Contacts, or add one here.")
+            } actions: {
+                Button("Add Birthday") { showAddSheet = true }
+                    .buttonStyle(.glassProminent)
+            }
         }
     }
 
-    private var contactsDeniedRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private var contactsDeniedCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
             Label("Contacts access is off", systemImage: "person.crop.circle.badge.exclamationmark")
                 .font(.headline)
-            Text("Allow access to show birthdays from your Contacts. Manual entries still work.")
+            Text("Allow access to see birthdays from your Contacts. Birthdays you add in the app still work.")
                 .font(.footnote).foregroundStyle(.secondary)
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .font(.footnote.bold())
+            .buttonStyle(.glass)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 
     @ViewBuilder
-    private func swipeActions(for entry: BirthdayEntry) -> some View {
+    private func trailingActions(for entry: BirthdayEntry) -> some View {
         if let manualId = entry.manualId {
             Button(role: .destructive) { ManualStore.remove(id: manualId) } label: {
                 Label("Delete", systemImage: "trash")
@@ -183,28 +193,7 @@ struct BirthdaySection: Identifiable {
     }
 }
 
-// MARK: - Formatting helpers
-
-enum BirthdayFormat {
-    /// "Today", "Tomorrow", "in 5 days".
-    static func countdown(_ days: Int) -> String {
-        switch days {
-        case 0: String(localized: "Today")
-        case 1: String(localized: "Tomorrow")
-        default: String(localized: "in \(days) days")
-        }
-    }
-
-    /// "Mar 14" — the birthday itself (Feb 29 stays Feb 29).
-    static func monthDay(_ entry: BirthdayEntry) -> String {
-        var comps = DateComponents(year: 2000, month: entry.month, day: entry.day)
-        comps.calendar = Calendar(identifier: .gregorian)
-        guard let date = comps.date else { return "\(entry.month)/\(entry.day)" }
-        return date.formatted(.dateTime.month(.abbreviated).day())
-    }
-}
-
-// MARK: - Row & banner
+// MARK: - Row
 
 struct BirthdayRow: View {
     let entry: BirthdayEntry
@@ -212,46 +201,33 @@ struct BirthdayRow: View {
 
     var body: some View {
         let days = entry.daysUntilNext(from: now)
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.fullName).font(.headline)
+        HStack(spacing: 14) {
+            AvatarView(entry: entry, size: 46)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(entry.fullName)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
                 HStack(spacing: 4) {
-                    Text(BirthdayFormat.monthDay(entry))
+                    Text(BirthdayFormat.nextDay(entry, now: now))
                     if let age = entry.ageTurning(from: now) {
-                        Text("· turns \(age)")
+                        Text("·")
+                        Text("Turns \(age)")
+                    }
+                    if entry.isManual {
+                        Image(systemName: "iphone")
+                            .imageScale(.small)
+                            .accessibilityLabel("Added in app")
                     }
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
-            Spacer()
-            Text(BirthdayFormat.countdown(days))
-                .font(.subheadline.weight(days <= 1 ? .semibold : .regular))
-                .foregroundStyle(days == 0 ? Color.pink : days == 1 ? Color.orange : Color.secondary)
+            Spacer(minLength: 8)
+            CountdownBadge(days: days)
         }
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct TodayBanner: View {
-    let count: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(count == 1 ? "1 birthday today 🎉" : "\(count) birthdays today 🎉")
-                .font(.title3).bold()
-            Text("Don’t forget to send a message!")
-                .font(.footnote).opacity(0.95)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(
-            LinearGradient(colors: [.pink.opacity(0.9), .orange.opacity(0.9)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
-        .foregroundStyle(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .padding(.vertical, 4)
     }
 }
 

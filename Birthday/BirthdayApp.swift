@@ -15,7 +15,7 @@ struct BirthdayApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environment(store)
                 .task { await store.reload() }
         }

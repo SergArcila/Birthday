@@ -2,7 +2,8 @@
 //  NewContactView.swift
 //  Birthday
 //
-//  Created by Sergio Arcila on 8/19/25.
+//  Creates a new contact (with birthday) in the iPhone's Contacts.
+//  Embedded in AddBirthdaySheet, which provides the navigation bar.
 //
 
 import SwiftUI
@@ -14,33 +15,40 @@ struct NewContactView: View {
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var phone = ""
-    @State private var month = 1
-    @State private var day = 1
-    @State private var yearText = ""
+    @State private var month = Calendar.current.component(.month, from: Date())
+    @State private var day = Calendar.current.component(.day, from: Date())
+    @State private var year: Int?
     @State private var errorText: String?
 
     var body: some View {
         Form {
             Section("Name") {
                 TextField("First name", text: $firstName)
+                    .textContentType(.givenName)
                 TextField("Last name", text: $lastName)
+                    .textContentType(.familyName)
             }
             Section("Phone (optional)") {
-                TextField("Mobile number", text: $phone).keyboardType(.phonePad)
+                TextField("Mobile number", text: $phone)
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
             }
-            Section("Birthday") {
-                Picker("Month", selection: $month) { ForEach(1...12, id:\.self) { Text("\($0)") } }
-                Picker("Day", selection: $day) { ForEach(1...31, id:\.self) { Text("\($0)") } }
-                TextField("Year (optional)", text: $yearText).keyboardType(.numberPad)
+            Section {
+                BirthdayDateFields(month: $month, day: $day, year: $year)
+            } header: {
+                Text("Birthday")
+            } footer: {
+                Text("Creates a new contact in your iPhone’s Contacts.")
             }
-            if let err = errorText {
-                Section { Text(err).foregroundStyle(.red).font(.footnote) }
+            if let errorText {
+                Section { Text(errorText).foregroundStyle(.red).font(.footnote) }
             }
         }
+        .clampingDay(month: month, day: $day, year: year)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
-                    .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty || day < 1 || day > 31)
+                Button("Save", systemImage: "checkmark") { save() }
+                    .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
     }
@@ -50,12 +58,12 @@ struct NewContactView: View {
             try ContactsProvider.createContact(
                 firstName: firstName, lastName: lastName,
                 phone: phone.isEmpty ? nil : phone,
-                month: month, day: day, year: Int(yearText)
+                month: month, day: day, year: year
             )
             onSaved?()
             dismiss()
         } catch {
-            errorText = "Could not create contact."
+            errorText = String(localized: "Could not create the contact.")
         }
     }
 }

@@ -36,7 +36,8 @@ enum ContactsProvider {
                 CNContactGivenNameKey as CNKeyDescriptor,
                 CNContactFamilyNameKey as CNKeyDescriptor,
                 CNContactBirthdayKey as CNKeyDescriptor,
-                CNContactPhoneNumbersKey as CNKeyDescriptor
+                CNContactPhoneNumbersKey as CNKeyDescriptor,
+                CNContactThumbnailImageDataKey as CNKeyDescriptor
             ]
             let request = CNContactFetchRequest(keysToFetch: keys)
             var items: [BirthdayEntry] = []
@@ -47,7 +48,8 @@ enum ContactsProvider {
                     firstName: c.givenName,
                     lastName: c.familyName,
                     month: m, day: d, year: b.year,
-                    phoneNumbers: c.phoneNumbers.map { $0.value.stringValue }
+                    phoneNumbers: c.phoneNumbers.map { $0.value.stringValue },
+                    imageData: c.thumbnailImageData
                 ))
             }
             return items

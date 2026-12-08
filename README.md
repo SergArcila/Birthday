@@ -6,17 +6,18 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 📇 **Contacts + in-app entries**, merged and de-duplicated (same name and date = same person)
 - 🔔 **Morning reminders**: one notification per birthday day at a time you choose (default 9:00 AM), combining everyone, e.g. "🎂 Today: Ana, Carlos, Mom"
 - ⏰ **Heads-up reminder** 1, 3 (default) or 7 days before, or off: "In 3 days: Ana's birthday"
-- 🗂️ **Sections**: Today / This week / This month / Later, with "Today", "Tomorrow", "in X days" and the age they're turning (when the birth year is known)
-- 🔍 Search, pull to refresh, and a **detail page** with a **Message** button that opens Messages
-- 🗓️ Calendar view with a dot on every birthday
+- ✨ **Modern iOS 26+ design**: Liquid Glass tab bar, toolbars and buttons, a hero card for today's / the next birthday, contact photos or colorful initials
+- 🗂️ **Sections**: Today / This week / This month / Later, with "Today", "Tomorrow", a day countdown and the age they're turning (when the birth year is known)
+- 🔍 Dedicated **Search** tab, pull to refresh, swipe to message, and a **detail page** with Message / Call / Edit
+- 🗓️ Native **Calendar** tab with a dot on every birthday
 - ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app
 - 🐸 Feb 29 birthdays are celebrated on Feb 28 in non-leap years
 - 🛡️ **Privacy-first**: no network calls, no tracking, privacy manifest included
 
 ## Requirements
-- Xcode 16+ (built and tested with Xcode 27)
-- iOS 18.5+ deployment target
-- Swift Package: [FSCalendar](https://github.com/WenchaoD/FSCalendar), used only by the calendar screen; Xcode resolves it automatically
+- Xcode 26+ (built and tested with Xcode 27 and the iOS 27 SDK)
+- iOS 26.0+ deployment target
+- No third-party dependencies
 
 ## Running on your iPhone
 1. Open `Birthday.xcodeproj` in Xcode.
@@ -39,14 +40,17 @@ Reminders use "floating" local dates, so 9:00 AM stays 9:00 AM through daylight-
 ```
 Birthday/
 ├─ BirthdayApp.swift              # App entry, scene phase + background refresh hooks
+├─ RootView.swift                 # Tabs: Upcoming, Calendar, Settings, Search
+├─ DesignSystem.swift             # Avatars, countdown badge, hero card, shared date fields
 ├─ BirthdayStore.swift            # Loads + merges Contacts and manual entries; triggers rescheduling
 ├─ BirthdayEntry.swift            # Unified birthday model + de-duplication
 ├─ BirthdayMath.swift             # Next occurrence, days until, age, Feb 29 handling (pure, tested)
 ├─ NotificationScheduler.swift    # Reminder planning (pure, tested) + UNUserNotificationCenter
-├─ ContentView.swift              # Main list: sections, search, rows
-├─ BirthdayDetailView.swift       # Person detail + Message button
+├─ ContentView.swift              # Upcoming tab: hero card, sections, rows
+├─ SearchView.swift               # Search tab
+├─ BirthdayDetailView.swift       # Person detail: Message / Call / Edit
 ├─ SettingsView.swift             # Reminder time, heads-up, on/off, test notification
-├─ BirthdaysCalendarScreen.swift  # Calendar (FSCalendar)
+├─ BirthdaysCalendarScreen.swift  # Native SwiftUI month calendar
 ├─ AddBirthdaySheet.swift, NewContactView.swift, ContactBirthdayEditorView.swift,
 │  EditManualBirthdayView.swift, AddManualBirthdayView.swift
 ├─ ContactsProvider.swift         # Contacts read/write
@@ -59,7 +63,7 @@ BirthdayTests/                    # Swift Testing unit tests
 ## Tests
 ```bash
 xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
-  -destination 'platform=iOS Simulator,name=iPhone 16' -only-testing:BirthdayTests
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BirthdayTests
 ```
 They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, and list sections.
 

@@ -21,6 +21,8 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
     /// Birth year if known (and plausible). `nil` when the year is unknown.
     var year: Int?
     var phoneNumbers: [String] = []
+    /// Contact thumbnail photo, if any.
+    var imageData: Data?
 
     init(source: Source,
          firstName: String,
@@ -28,7 +30,8 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
          month: Int,
          day: Int,
          year: Int?,
-         phoneNumbers: [String] = []) {
+         phoneNumbers: [String] = [],
+         imageData: Data? = nil) {
         self.source = source
         self.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         self.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,6 +39,7 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
         self.day = day
         self.year = BirthdayMath.sanitizedYear(year)
         self.phoneNumbers = phoneNumbers
+        self.imageData = imageData
     }
 
     /// Stable across reloads, so SwiftUI keeps row identity.
@@ -57,6 +61,11 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
     }
 
     var isManual: Bool { manualId != nil }
+
+    var initials: String {
+        let letters = [firstName, lastName].compactMap(\.first).map(String.init)
+        return letters.isEmpty ? "🎂" : letters.joined().uppercased()
+    }
 
     var fullName: String {
         let name = [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ")
@@ -88,6 +97,7 @@ extension BirthdayEntry {
             if let i = indexByKey[key] {
                 if result[i].year == nil { result[i].year = entry.year }
                 if result[i].phoneNumbers.isEmpty { result[i].phoneNumbers = entry.phoneNumbers }
+                if result[i].imageData == nil { result[i].imageData = entry.imageData }
             } else {
                 indexByKey[key] = result.count
                 result.append(entry)

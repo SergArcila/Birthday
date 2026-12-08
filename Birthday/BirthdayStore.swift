@@ -25,6 +25,7 @@ final class BirthdayStore {
     private(set) var now = Date()
 
     @ObservationIgnored private var needsAnotherReload = false
+    @ObservationIgnored private var isRequestingNotifications = false
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     init() {
@@ -56,7 +57,6 @@ final class BirthdayStore {
     func reload(promptForPermissions: Bool = true) async {
         if isLoading { needsAnotherReload = true; return }
         isLoading = true
-        defer { isLoading = false }
 
         repeat {
             needsAnotherReload = false
@@ -65,16 +65,23 @@ final class BirthdayStore {
             let contacts = await loadContacts(prompt: promptForPermissions)
             entries = BirthdayEntry.merge(contacts: contacts, manual: manual)
             hasLoaded = true
-
-            // Ask for notifications only after the Contacts question has been answered,
-            // so the user isn't hit with two prompts on first launch before seeing anything.
-            if promptForPermissions,
-               NotificationSettings.load().enabled,
-               ContactsProvider.authorizationStatus != .notDetermined {
-                await NotificationScheduler.requestAuthorizationIfNeeded()
-            }
             await rescheduleNotifications()
         } while needsAnotherReload
+        isLoading = false
+
+        // Ask for notifications only after the Contacts question has been answered, so the
+        // user isn't hit with two prompts before seeing anything. This runs outside the
+        // loading section: waiting on the user's answer must never block later reloads.
+        if promptForPermissions, !isRequestingNotifications,
+           NotificationSettings.load().enabled,
+           ContactsProvider.authorizationStatus != .notDetermined,
+           await NotificationScheduler.authorization() == .notDetermined {
+            isRequestingNotifications = true
+            defer { isRequestingNotifications = false }
+            if await NotificationScheduler.requestAuthorizationIfNeeded() {
+                await rescheduleNotifications()
+            }
+        }
     }
 
     private func loadContacts(prompt: Bool) async -> [BirthdayEntry] {
