@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(BirthdayStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.appTheme) private var theme
 
     @AppStorage(NotificationSettings.enabledKey) private var enabled = true
     @AppStorage(NotificationSettings.minutesKey) private var minutes = NotificationSettings.defaultMinutes
@@ -43,6 +44,8 @@ struct SettingsView: View {
                         } label: {
                             Label("Heads-up", systemImage: "calendar.badge.clock")
                         }
+                        // A menu picker keeps the tint it was drawn with; rebuild it when the theme changes.
+                        .id(theme)
                     }
                 } header: {
                     Text("Notifications")
