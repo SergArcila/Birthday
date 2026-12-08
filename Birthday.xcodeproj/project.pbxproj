@@ -410,7 +410,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Birthday-Info.plist";
-				INFOPLIST_KEY_NSContactsUsageDescription = "We read birthdays from your Contacts to show reminders.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Birthday reads names, birthdays and phone numbers from your Contacts to list upcoming birthdays and remind you, and saves birthdays you add or edit. Your contacts never leave this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -440,7 +440,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Birthday-Info.plist";
-				INFOPLIST_KEY_NSContactsUsageDescription = "We read birthdays from your Contacts to show reminders.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Birthday reads names, birthdays and phone numbers from your Contacts to list upcoming birthdays and remind you, and saves birthdays you add or edit. Your contacts never leave this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
