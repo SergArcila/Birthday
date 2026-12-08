@@ -232,10 +232,13 @@ extension NotificationScheduler {
     static func sendTest(entries: [BirthdayEntry], now: Date = Date(), calendar: Calendar = .current) async throws {
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
-        let sample = entries.sorted { $0.daysUntilNext(from: now, calendar: calendar) < $1.daysUntilNext(from: now, calendar: calendar) }
-        if let next = sample.first {
-            content.title = todayTitle(for: [next])
-            content.body = String(localized: "This is a test. Reminders look like this.")
+        // Preview the real morning reminder for the soonest birthday day, everyone included.
+        let soonest = entries.min { $0.daysUntilNext(from: now, calendar: calendar) < $1.daysUntilNext(from: now, calendar: calendar) }
+        if let soonest, let day = soonest.nextOccurrence(from: now, calendar: calendar) {
+            let group = celebrating(on: day, in: entries, calendar: calendar)
+            content.title = todayTitle(for: group)
+            let body = todayBody(for: group, on: day, calendar: calendar)
+            content.body = String(localized: "\(body)\n(Test) Your morning reminder looks like this.")
         } else {
             content.title = String(localized: "🎂 Test reminder")
             content.body = String(localized: "Birthday reminders will look like this.")

@@ -63,6 +63,7 @@ enum ManualStore {
         var items = load()
         if let idx = items.firstIndex(where: { $0.id == id }) {
             items.remove(at: idx)
+            NotesStore.remove(entryID: BirthdayEntry.Source.manual(id: id).entryID)
             save(items)
         }
     }

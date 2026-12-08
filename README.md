@@ -10,6 +10,7 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 🗂️ **Sections**: Today / This week / This month / Later, with "Today", "Tomorrow", a day countdown and the age they're turning (when the birth year is known)
 - 🔍 Dedicated **Search** tab, pull to refresh, swipe to message, and a **detail page** with Message / Call / Edit
 - 🗓️ Native **Calendar** tab with a dot on every birthday
+- 🎁 **Notes & gift ideas** on each person's page ("Loves roses"), saved only on this iPhone and searchable
 - ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app
 - 🐸 Feb 29 birthdays are celebrated on Feb 28 in non-leap years
 - 🛡️ **Privacy-first**: no network calls, no tracking, privacy manifest included
@@ -55,6 +56,7 @@ Birthday/
 │  EditManualBirthdayView.swift, AddManualBirthdayView.swift
 ├─ ContactsProvider.swift         # Contacts read/write
 ├─ ManualStore.swift              # In-app entries (UserDefaults, on device)
+├─ NotesStore.swift               # Per-person notes / gift ideas (UserDefaults, on device)
 └─ PrivacyInfo.xcprivacy          # Privacy manifest: no tracking, no data collected
 Config/Birthday-Info.plist        # Background refresh + export-compliance keys
 BirthdayTests/                    # Swift Testing unit tests
@@ -68,7 +70,7 @@ xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
 They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, and list sections.
 
 ## Privacy
-- Birthdays are read from the local Contacts database; in-app entries and settings live in UserDefaults on the device.
+- Birthdays are read from the local Contacts database; in-app entries, notes and settings live in UserDefaults on the device (deleting the app deletes them).
 - No network calls, no analytics, no tracking. The privacy manifest declares no collected data.
 
 ## Roadmap

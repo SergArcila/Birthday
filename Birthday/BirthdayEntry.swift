@@ -11,6 +11,13 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
     enum Source: Hashable, Sendable {
         case contact(id: String)   // CNContact.identifier
         case manual(id: UUID)      // ManualBirthday.id
+
+        var entryID: String {
+            switch self {
+            case .contact(let id): "contact:\(id)"
+            case .manual(let id):  "manual:\(id.uuidString)"
+            }
+        }
     }
 
     let source: Source
@@ -42,13 +49,8 @@ struct BirthdayEntry: Identifiable, Hashable, Sendable {
         self.imageData = imageData
     }
 
-    /// Stable across reloads, so SwiftUI keeps row identity.
-    var id: String {
-        switch source {
-        case .contact(let id): return "contact:\(id)"
-        case .manual(let id):  return "manual:\(id.uuidString)"
-        }
-    }
+    /// Stable across reloads, so SwiftUI keeps row identity (and notes stay attached).
+    var id: String { source.entryID }
 
     var contactId: String? {
         if case .contact(let id) = source { return id }

@@ -227,3 +227,39 @@ struct SectionTests {
         #expect(BirthdayFormat.countdown(12) == "in 12 days")
     }
 }
+
+@Suite struct NotesStoreTests {
+    private func freshDefaults() -> UserDefaults {
+        let name = "NotesStoreTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func savesAndClearsNotes() {
+        let d = freshDefaults()
+        let mom = BirthdayEntry.Source.manual(id: UUID()).entryID
+        NotesStore.set("Loves roses 🌹", for: mom, defaults: d)
+        #expect(NotesStore.load(defaults: d)[mom] == "Loves roses 🌹")
+
+        NotesStore.set("   \n", for: mom, defaults: d)        // blank clears it
+        #expect(NotesStore.load(defaults: d)[mom] == nil)
+    }
+
+    @Test func removeOnlyAffectsThatPerson() {
+        let d = freshDefaults()
+        let a = BirthdayEntry.Source.contact(id: "A").entryID
+        let b = BirthdayEntry.Source.contact(id: "B").entryID
+        NotesStore.set("Size M", for: a, defaults: d)
+        NotesStore.set("Likes jazz", for: b, defaults: d)
+        NotesStore.remove(entryID: a, defaults: d)
+        #expect(NotesStore.load(defaults: d) == [b: "Likes jazz"])
+    }
+
+    @Test func entryIDMatchesSource() {
+        let entry = BirthdayEntry(source: .contact(id: "X1"), firstName: "Ana", lastName: "",
+                                  month: 1, day: 2, year: nil)
+        #expect(entry.id == "contact:X1")
+        #expect(entry.id == BirthdayEntry.Source.contact(id: "X1").entryID)
+    }
+}

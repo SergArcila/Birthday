@@ -12,6 +12,8 @@ struct BirthdayDetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var editingManual: ManualBirthday?
     @State private var editingContact: ContactID?
+    @State private var noteDraft = ""
+    @FocusState private var noteFocused: Bool
 
     var body: some View {
         if let entry = store.entries.first(where: { $0.id == entryID }) {
@@ -28,6 +30,19 @@ struct BirthdayDetailView: View {
                 header(entry, days: days)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+            }
+
+            Section {
+                TextField("Gift ideas, favorite things, sizes…", text: $noteDraft, axis: .vertical)
+                    .lineLimit(3...12)
+                    .focused($noteFocused)
+                    .onChange(of: noteDraft) { _, text in
+                        if text != store.note(for: entry) { store.setNote(text, for: entry) }
+                    }
+            } header: {
+                Label("Notes & Gift Ideas", systemImage: "gift")
+            } footer: {
+                Text("Saved only on this iPhone. Not added to Contacts.")
             }
 
             Section {
@@ -58,6 +73,15 @@ struct BirthdayDetailView: View {
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
+        .scrollDismissesKeyboard(.interactively)
+        .task(id: entry.id) { noteDraft = store.note(for: entry) }
+        .toolbar {
+            if noteFocused {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", systemImage: "checkmark") { noteFocused = false }
+                }
+            }
+        }
         .navigationTitle(entry.firstName.isEmpty ? entry.fullName : entry.firstName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
@@ -91,7 +115,9 @@ struct BirthdayDetailView: View {
                 }
             }
             if entry.phoneNumbers.isEmpty {
-                Text("Add a phone number in Contacts to message or call from here.")
+                Text(entry.isManual
+                     ? LocalizedStringKey("Saved in this app only, so there's no phone number to message or call.")
+                     : "Add a phone number in Contacts to message or call from here.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

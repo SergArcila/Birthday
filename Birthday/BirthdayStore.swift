@@ -23,6 +23,8 @@ final class BirthdayStore {
     private(set) var contactsDenied = false
     /// "Now" used by the UI; bumped on reload and at midnight / time changes so "Today" stays correct.
     private(set) var now = Date()
+    /// Notes / gift ideas per person, keyed by `BirthdayEntry.id`.
+    private(set) var notes: [String: String] = NotesStore.load()
 
     @ObservationIgnored private var needsAnotherReload = false
     @ObservationIgnored private var isRequestingNotifications = false
@@ -64,6 +66,7 @@ final class BirthdayStore {
             let manual = ManualStore.load().map(\.entry)
             let contacts = await loadContacts(prompt: promptForPermissions)
             entries = BirthdayEntry.merge(contacts: contacts, manual: manual)
+            notes = NotesStore.load()
             hasLoaded = true
             await rescheduleNotifications()
         } while needsAnotherReload
@@ -91,6 +94,14 @@ final class BirthdayStore {
         contactsDenied = [.denied, .restricted].contains(ContactsProvider.authorizationStatus)
         guard ContactsProvider.hasAccess else { return [] }
         return (try? await ContactsProvider.fetchBirthdays()) ?? []
+    }
+
+    // MARK: - Notes
+
+    func note(for entry: BirthdayEntry) -> String { notes[entry.id] ?? "" }
+
+    func setNote(_ text: String, for entry: BirthdayEntry) {
+        notes = NotesStore.set(text, for: entry.id)
     }
 
     // MARK: - Notifications

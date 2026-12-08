@@ -198,6 +198,7 @@ struct BirthdaySection: Identifiable {
 struct BirthdayRow: View {
     let entry: BirthdayEntry
     let now: Date
+    @Environment(BirthdayStore.self) private var store
 
     var body: some View {
         let days = entry.daysUntilNext(from: now)
@@ -217,6 +218,11 @@ struct BirthdayRow: View {
                         Image(systemName: "iphone")
                             .imageScale(.small)
                             .accessibilityLabel("Added in app")
+                    }
+                    if !store.note(for: entry).isEmpty {
+                        Image(systemName: "gift")
+                            .imageScale(.small)
+                            .accessibilityLabel("Has notes")
                     }
                 }
                 .font(.subheadline)
