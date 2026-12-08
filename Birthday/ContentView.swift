@@ -49,14 +49,11 @@ struct ContentView: View {
             .font(.callout)
             .foregroundStyle(.primary)
     }
-    // Data sources
-    @State private var contacts: [ContactBirthday] = []
-    @State private var manual: [ManualBirthday] = []
+    @Environment(BirthdayStore.self) private var store
 
     // UI
-    @State private var isLoading = false
-    @State private var showAccessAlert = false
     @State private var showAddSheet = false
+    @State private var showSettings = false
     @State private var editingManual: ManualBirthday?
     private struct ContactID: Identifiable { let id: String }
     @State private var editingContact: ContactID?
@@ -133,42 +130,29 @@ struct ContentView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     NavigationLink {
                         // if you don't keep manual, pass []
-                        BirthdaysCalendarScreen(contacts: contacts, manual: manual)
+                        BirthdaysCalendarScreen(entries: store.entries)
                     } label: { Image(systemName: "calendar") }
 
-                    Button { Task { await reloadAll() } } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
             }
             .refreshable { await reloadAll() }
         }
+        .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showAddSheet) {
             AddBirthdaySheet {
                 Task { await reloadAll() }
             }
         }
         .sheet(item: $editingManual) { m in
-            EditManualBirthdayView(item: m) {
-                loadManual()
-            }
+            EditManualBirthdayView(item: m)
         }
 
         .sheet(item: $editingContact) { id in
             ContactBirthdayEditorView(contactId: id.id) {
                 Task { await reloadAll() }
             }
-        }
-        .task { await reloadAll() }
-        .alert("Contacts Access Needed", isPresented: $showAccessAlert) {
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
-            }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("Please allow access to Contacts so we can show birthdays.")
         }
     }
 
@@ -184,7 +168,7 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            if item.source == .manual {
+            if item.isManual {
                 Text("Manual")
                     .font(.caption2)
                     .padding(.horizontal, 6).padding(.vertical, 2)
@@ -195,8 +179,8 @@ struct ContentView: View {
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if item.source == .manual, let manualId = item.manualId,
-               let m = manual.first(where: { $0.id == manualId }) {
+            if let manualId = item.manualId,
+               let m = ManualStore.load().first(where: { $0.id == manualId }) {
 
                 Button {
                     editingManual = m
@@ -210,7 +194,7 @@ struct ContentView: View {
                     Label("Delete", systemImage: "trash")
                 }
 
-            } else if item.source == .contact, let cid = item.contactId {
+            } else if let cid = item.contactId {
                 Button {
                     editingContact = ContactID(id: cid)
                 } label: {
@@ -250,48 +234,11 @@ struct ContentView: View {
         .padding(.vertical, 4)
     }
 
-    // MARK: - Merging & grouping
+    // MARK: - Grouping
 
-    enum Source { case contact, manual }
+    typealias RowItem = BirthdayEntry
 
-    struct RowItem: Identifiable, Hashable {
-        var id: UUID
-        var fullName: String
-        var month: Int
-        var day: Int
-        var year: Int?
-        var source: Source
-        var manualId: UUID?      // for manual edit/delete
-        var contactId: String?   // for Contacts edit
-    }
-
-    private var contactRows: [RowItem] {
-        contacts.map { c in
-            RowItem(
-                id: c.id,
-                fullName: "\(c.givenName) \(c.familyName)".trimmingCharacters(in: .whitespaces),
-                month: c.month, day: c.day, year: c.year,
-                source: .contact,
-                manualId: nil,
-                contactId: c.contactId   // 👈 add this
-            )
-        }
-    }
-
-    private var manualRows: [RowItem] {
-        manual.map { m in
-            RowItem(
-                id: m.id,
-                fullName: "\(m.firstName) \(m.lastName)".trimmingCharacters(in: .whitespaces),
-                month: m.month, day: m.day, year: m.year,
-                source: .manual,
-                manualId: m.id,
-                contactId: nil
-            )
-        }
-    }
-
-    private var allItems: [RowItem] { contactRows + manualRows }
+    private var allItems: [RowItem] { store.entries }
 
     private var groups: (today: [RowItem], week: [RowItem], upcoming: [RowItem]) {
         var today: [RowItem] = []
@@ -310,55 +257,18 @@ struct ContentView: View {
         return (today.sorted(by: sorter), week.sorted(by: sorter), upcoming.sorted(by: sorter))
     }
 
-    // MARK: - Loading (same as before)
+    func reloadAll() async { await store.reload() }
 
-    func reloadAll() async {
-        guard !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
-
-        loadManual()
-
-        do {
-            let granted = try await ContactsProvider.requestAccess()
-            if !granted {
-                showAccessAlert = true
-                contacts = []
-                return
-            }
-            let items = try await ContactsProvider.fetchBirthdays()
-            await MainActor.run { contacts = items }
-        } catch {
-            await MainActor.run { contacts = [] }
-        }
-    }
-
-    func loadManual() { manual = ManualStore.load() }
-
-    func deleteManual(_ id: UUID) {
-        ManualStore.remove(id: id)
-        loadManual()
-    }
+    func deleteManual(_ id: UUID) { ManualStore.remove(id: id) }
 
     // MARK: - Date helpers
 
     func nextDate(_ month: Int, _ day: Int) -> Date {
-        let cal = Calendar.current
-        let now = Date()
-        var comps = DateComponents(year: cal.component(.year, from: now), month: month, day: day)
-        var date = cal.date(from: comps)!
-        if cal.startOfDay(for: date) < cal.startOfDay(for: now) {
-            comps.year! += 1
-            date = cal.date(from: comps)!
-        }
-        return date
+        BirthdayMath.nextOccurrence(month: month, day: day, from: store.now, calendar: .current) ?? store.now
     }
 
     func daysUntilNext(_ month: Int, _ day: Int) -> Int {
-        let cal = Calendar.current
-        let start = cal.startOfDay(for: Date())
-        let end = cal.startOfDay(for: nextDate(month, day))
-        return max(cal.dateComponents([.day], from: start, to: end).day ?? 0, 0)
+        BirthdayMath.daysUntilNext(month: month, day: day, from: store.now, calendar: .current)
     }
 
     func countdownString(_ month: Int, _ day: Int) -> String {
@@ -376,5 +286,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView().environment(BirthdayStore())
 }

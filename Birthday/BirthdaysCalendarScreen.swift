@@ -10,8 +10,7 @@ import FSCalendar
 
 struct BirthdaysCalendarScreen: View {
     // Pass from ContentView
-    let contacts: [ContactBirthday]
-    let manual: [ManualBirthday]
+    let entries: [BirthdayEntry]
 
     // Real selected date (current year)
     @State private var selectedDate: Date? = Calendar.autoupdatingCurrent.startOfDay(for: Date())
@@ -28,12 +27,7 @@ struct BirthdaysCalendarScreen: View {
             }
         }
 
-        contacts.forEach {
-            add("\($0.givenName) \($0.familyName)".trimmingCharacters(in: .whitespaces), $0.month, $0.day)
-        }
-        manual.forEach {
-            add("\($0.firstName) \($0.lastName)".trimmingCharacters(in: .whitespaces), $0.month, $0.day)
-        }
+        entries.forEach { add($0.fullName, $0.month, $0.day) }
         return dict.mapValues { $0.sorted() }
     }
 

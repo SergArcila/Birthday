@@ -8,51 +8,53 @@
 import Foundation
 import Contacts
 
-struct ContactBirthday: Identifiable, Hashable {
-    let id = UUID()          // SwiftUI row id
-    let contactId: String    // CNContact.identifier (for editing/deleting)
-    let givenName: String
-    let familyName: String
-    let month: Int
-    let day: Int
-    let year: Int?
-}
-
 enum ContactsProvider {
     private static let store = CNContactStore()
 
-    static func requestAccess() async throws -> Bool {
-        try await withCheckedThrowingContinuation { cont in
-            store.requestAccess(for: .contacts) { granted, error in
-                if let error = error { cont.resume(throwing: error) }
-                else { cont.resume(returning: granted) }
-            }
+    static var authorizationStatus: CNAuthorizationStatus {
+        CNContactStore.authorizationStatus(for: .contacts)
+    }
+
+    /// True for full or limited access (limited is iOS 18+).
+    static var hasAccess: Bool {
+        switch authorizationStatus {
+        case .authorized, .limited: return true
+        case .denied, .restricted, .notDetermined: return false
+        @unknown default: return false
         }
     }
 
-    static func fetchBirthdays() async throws -> [ContactBirthday] {
-        let keys: [CNKeyDescriptor] = [
-            CNContactIdentifierKey as CNKeyDescriptor,
-            CNContactGivenNameKey as CNKeyDescriptor,
-            CNContactFamilyNameKey as CNKeyDescriptor,
-            CNContactBirthdayKey as CNKeyDescriptor
-        ]
-        let request = CNContactFetchRequest(keysToFetch: keys)
-        var items: [ContactBirthday] = []
+    static func requestAccess() async throws -> Bool {
+        try await store.requestAccess(for: .contacts)
+    }
 
-        try store.enumerateContacts(with: request) { c, _ in
-            if let b = c.birthday, let m = b.month, let d = b.day {
-                items.append(ContactBirthday(
-                    contactId: c.identifier,
-                    givenName: c.givenName,
-                    familyName: c.familyName,
-                    month: m, day: d, year: b.year
+    /// Reads every contact that has a birthday. Runs off the main thread.
+    static func fetchBirthdays() async throws -> [BirthdayEntry] {
+        try await Task.detached(priority: .userInitiated) {
+            let keys: [CNKeyDescriptor] = [
+                CNContactIdentifierKey as CNKeyDescriptor,
+                CNContactGivenNameKey as CNKeyDescriptor,
+                CNContactFamilyNameKey as CNKeyDescriptor,
+                CNContactBirthdayKey as CNKeyDescriptor,
+                CNContactPhoneNumbersKey as CNKeyDescriptor
+            ]
+            let request = CNContactFetchRequest(keysToFetch: keys)
+            var items: [BirthdayEntry] = []
+            try store.enumerateContacts(with: request) { c, _ in
+                guard let b = c.birthday, let m = b.month, let d = b.day else { return }
+                items.append(BirthdayEntry(
+                    source: .contact(id: c.identifier),
+                    firstName: c.givenName,
+                    lastName: c.familyName,
+                    month: m, day: d, year: b.year,
+                    phoneNumbers: c.phoneNumbers.map { $0.value.stringValue }
                 ))
             }
-        }
-        return items
+            return items
+        }.value
     }
 }
+
 struct ContactLite: Identifiable, Hashable {
     let id: String            // CNContact.identifier
     let givenName: String
