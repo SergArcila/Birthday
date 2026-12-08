@@ -116,7 +116,7 @@ struct BirthdayDetailView: View {
             }
             if entry.phoneNumbers.isEmpty {
                 Text(entry.isManual
-                     ? LocalizedStringKey("Saved in this app only, so there's no phone number to message or call.")
+                     ? LocalizedStringKey("Tap Edit to add a phone number, then message or call from here.")
                      : "Add a phone number in Contacts to message or call from here.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

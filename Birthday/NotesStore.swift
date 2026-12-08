@@ -12,18 +12,18 @@ import Foundation
 enum NotesStore {
     private static let key = "person_notes_v1"
 
-    static func load(defaults: UserDefaults = .standard) -> [String: String] {
+    static func load(defaults: UserDefaults = AppGroup.defaults) -> [String: String] {
         guard let data = defaults.data(forKey: key) else { return [:] }
         return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
     }
 
-    static func save(_ notes: [String: String], defaults: UserDefaults = .standard) {
+    static func save(_ notes: [String: String], defaults: UserDefaults = AppGroup.defaults) {
         defaults.set(try? JSONEncoder().encode(notes), forKey: key)
     }
 
     /// Sets (or, when blank, clears) the note for one person and returns the new dictionary.
     @discardableResult
-    static func set(_ text: String, for entryID: String, defaults: UserDefaults = .standard) -> [String: String] {
+    static func set(_ text: String, for entryID: String, defaults: UserDefaults = AppGroup.defaults) -> [String: String] {
         var notes = load(defaults: defaults)
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             notes[entryID] = nil
@@ -34,8 +34,16 @@ enum NotesStore {
         return notes
     }
 
+    /// First non-empty line, trimmed: what widgets and reminders show.
+    static func firstLine(_ text: String?) -> String? {
+        let line = text?.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty }
+        return line
+    }
+
     /// Called when a person is deleted so their notes don't linger.
-    static func remove(entryID: String, defaults: UserDefaults = .standard) {
+    static func remove(entryID: String, defaults: UserDefaults = AppGroup.defaults) {
         set("", for: entryID, defaults: defaults)
     }
 }

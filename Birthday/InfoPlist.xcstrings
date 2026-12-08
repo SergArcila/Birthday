@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Birthday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños"
+          }
+        }
+      }
+    },
+    "NSContactsUsageDescription" : {
+      "comment" : "Privacy - Contacts Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Birthday reads names, birthdays and phone numbers from your Contacts to list upcoming birthdays and remind you, and saves birthdays you add or edit. Your contacts never leave this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños lee nombres, cumpleaños y números de teléfono de tus Contactos para mostrar los próximos cumpleaños y recordártelos, y guarda los cumpleaños que añades o editas. Tus contactos nunca salen de este dispositivo."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

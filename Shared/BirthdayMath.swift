@@ -1,6 +1,6 @@
 //
 //  BirthdayMath.swift
-//  Birthday
+//  Shared by the app and the widget
 //
 //  Pure date math for birthdays. Everything takes an explicit `now` and `Calendar`
 //  so it is deterministic and unit-testable.
@@ -62,19 +62,5 @@ enum BirthdayMath {
         let year = calendar.component(.year, from: date)
         guard let occ = occurrence(month: month, day: day, inYear: year, calendar: calendar) else { return false }
         return calendar.isDate(occ, inSameDayAs: date)
-    }
-}
-
-extension BirthdayEntry {
-    func nextOccurrence(from now: Date, calendar: Calendar = .current) -> Date? {
-        BirthdayMath.nextOccurrence(month: month, day: day, from: now, calendar: calendar)
-    }
-
-    func daysUntilNext(from now: Date, calendar: Calendar = .current) -> Int {
-        BirthdayMath.daysUntilNext(month: month, day: day, from: now, calendar: calendar)
-    }
-
-    func ageTurning(from now: Date, calendar: Calendar = .current) -> Int? {
-        BirthdayMath.ageTurning(birthYear: year, month: month, day: day, from: now, calendar: calendar)
     }
 }

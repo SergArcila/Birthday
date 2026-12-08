@@ -14,26 +14,32 @@ struct ManualBirthday: Identifiable, Codable, Hashable {
     var month: Int
     var day: Int
     var year: Int?
+    /// Optional phone number so Message / Call work for people who aren't in Contacts.
+    var phone: String?
 
     init(id: UUID = UUID(),
          firstName: String,
          lastName: String,
          month: Int,
          day: Int,
-         year: Int? = nil) {
+         year: Int? = nil,
+         phone: String? = nil) {
         self.id = id
         self.firstName = firstName
         self.lastName = lastName
         self.month = month
         self.day = day
         self.year = year
+        let trimmed = phone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.phone = trimmed.isEmpty ? nil : trimmed
     }
 }
 
 extension ManualBirthday {
     var entry: BirthdayEntry {
         BirthdayEntry(source: .manual(id: id), firstName: firstName, lastName: lastName,
-                      month: month, day: day, year: year)
+                      month: month, day: day, year: year,
+                      phoneNumbers: phone.map { [$0] } ?? [])
     }
 }
 
@@ -43,13 +49,13 @@ enum ManualStore {
     static let didChange = Notification.Name("ManualStore.didChange")
 
     static func load() -> [ManualBirthday] {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
+        guard let data = AppGroup.defaults.data(forKey: key) else { return [] }
         return (try? JSONDecoder().decode([ManualBirthday].self, from: data)) ?? []
     }
 
     static func save(_ items: [ManualBirthday]) {
         let data = try? JSONEncoder().encode(items)
-        UserDefaults.standard.set(data, forKey: key)
+        AppGroup.defaults.set(data, forKey: key)
         NotificationCenter.default.post(name: didChange, object: nil)
     }
 

@@ -5,13 +5,18 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 ## Features
 - 📇 **Contacts + in-app entries**, merged and de-duplicated (same name and date = same person)
 - 🔔 **Morning reminders**: one notification per birthday day at a time you choose (default 9:00 AM), combining everyone, e.g. "🎂 Today: Ana, Carlos, Mom"
-- ⏰ **Heads-up reminder** 1, 3 (default) or 7 days before, or off: "In 3 days: Ana's birthday"
+- ⏰ **Heads-up reminder** 1, 3 (default), 7 or 14 days before, or off: "In 3 days: Ana's birthday", with your gift idea in the body ("🎁 Loves roses")
+- 👆 **Tap a reminder** to open that person; single-person reminders get a **Message** button
+- 🧩 **Widgets**: Home Screen (small, medium, large) and Lock Screen (circular, rectangular, inline); tap a person to open them
+- ❓ **Missing birthdays**: contacts without a birthday, to fill in quickly
+- 💾 **Backup**: export / import your in-app birthdays and notes as a JSON file you keep
+- 🌐 **English and Spanish**
 - ✨ **Modern iOS 26+ design**: Liquid Glass tab bar, toolbars and buttons, a hero card for today's / the next birthday, contact photos or colorful initials
 - 🗂️ **Sections**: Today / This week / This month / Later, with "Today", "Tomorrow", a day countdown and the age they're turning (when the birth year is known)
 - 🔍 Dedicated **Search** tab, pull to refresh, swipe to message, and a **detail page** with Message / Call / Edit
 - 🗓️ Native **Calendar** tab with a dot on every birthday
 - 🎁 **Notes & gift ideas** on each person's page ("Loves roses"), saved only on this iPhone and searchable
-- ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app
+- ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app; in-app entries can have a phone number
 - 🐸 Feb 29 birthdays are celebrated on Feb 28 in non-leap years
 - 🛡️ **Privacy-first**: no network calls, no tracking, privacy manifest included
 
@@ -21,8 +26,10 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - No third-party dependencies
 
 ## Running on your iPhone
+The widget shares data with the app through an **App Group** (`group.SergioArcila.Birthday`), and App Groups need a paid Apple Developer Program membership. With a free Apple ID, Xcode can't sign the app for a device; the Simulator works either way.
+
 1. Open `Birthday.xcodeproj` in Xcode.
-2. Select the **Birthday** target → *Signing & Capabilities* → choose your Team.
+2. Select the **Birthday** target → *Signing & Capabilities* → choose your (paid) Team, with *Automatically manage signing* on. Do the same for the **BirthdayWidget** target. Xcode registers both bundle IDs and the App Group for you.
 3. Plug in your iPhone (or pair it over Wi-Fi), pick it as the run destination, and press **⌘R**.
 4. First run only: on the iPhone, trust the developer in *Settings → General → VPN & Device Management*, and enable *Developer Mode* if iOS asks.
 5. Allow **Contacts**, then **Notifications** when the app asks.
@@ -40,26 +47,40 @@ Reminders use "floating" local dates, so 9:00 AM stays 9:00 AM through daylight-
 ## Project structure
 ```
 Birthday/
-├─ BirthdayApp.swift              # App entry, scene phase + background refresh hooks
+├─ BirthdayApp.swift              # App entry, scene phase, background refresh, notification taps
+├─ AppRouter.swift                # Selected tab + navigation path (deep links, notification taps)
 ├─ RootView.swift                 # Tabs: Upcoming, Calendar, Settings, Search
 ├─ DesignSystem.swift             # Avatars, countdown badge, hero card, shared date fields
 ├─ BirthdayStore.swift            # Loads + merges Contacts and manual entries; triggers rescheduling
 ├─ BirthdayEntry.swift            # Unified birthday model + de-duplication
-├─ BirthdayMath.swift             # Next occurrence, days until, age, Feb 29 handling (pure, tested)
 ├─ NotificationScheduler.swift    # Reminder planning (pure, tested) + UNUserNotificationCenter
 ├─ ContentView.swift              # Upcoming tab: hero card, sections, rows
 ├─ SearchView.swift               # Search tab
 ├─ BirthdayDetailView.swift       # Person detail: Message / Call / Edit
-├─ SettingsView.swift             # Reminder time, heads-up, on/off, test notification
+├─ SettingsView.swift             # Reminder time, heads-up, on/off, test notification, backup
+├─ MissingBirthdaysView.swift     # Contacts without a birthday
+├─ Backup.swift                   # Backup export / import / merge (tested)
+├─ DemoData.swift                 # Debug-only sample people for screenshots
 ├─ BirthdaysCalendarScreen.swift  # Native SwiftUI month calendar
 ├─ AddBirthdaySheet.swift, NewContactView.swift, ContactBirthdayEditorView.swift,
 │  EditManualBirthdayView.swift, AddManualBirthdayView.swift
 ├─ ContactsProvider.swift         # Contacts read/write
-├─ ManualStore.swift              # In-app entries (UserDefaults, on device)
-├─ NotesStore.swift               # Per-person notes / gift ideas (UserDefaults, on device)
+├─ ManualStore.swift              # In-app entries (App Group UserDefaults, on device)
+├─ NotesStore.swift               # Per-person notes / gift ideas (App Group UserDefaults, on device)
+├─ Localizable.xcstrings, InfoPlist.xcstrings   # English + Spanish
 └─ PrivacyInfo.xcprivacy          # Privacy manifest: no tracking, no data collected
-Config/Birthday-Info.plist        # Background refresh + export-compliance keys
+BirthdayWidget/                   # WidgetKit extension (reads the snapshot, never Contacts)
+Shared/                           # Compiled into both app and widget:
+├─ BirthdayMath.swift             #   next occurrence, days until, age, Feb 29 (pure, tested)
+├─ AppGroup.swift                 #   shared container + one-time migration from old storage
+├─ WidgetSnapshot.swift           #   the widget's copy of names, dates and first note lines
+├─ DeepLink.swift                 #   birthdayreminders://person?id=… URLs
+└─ Theme.swift                    #   colors and initials avatars
+Config/                           # Info.plists and entitlements (App Group) for app and widget
 BirthdayTests/                    # Swift Testing unit tests
+AppStore/Listing.md               # App Store text: name, subtitle, description, keywords, privacy answers
+AppStore/Screenshots/             # Screenshots made by Tools/Screenshots/capture.sh
+docs/                             # Support page and privacy policy (for GitHub Pages)
 ```
 
 ## Tests
@@ -67,16 +88,24 @@ BirthdayTests/                    # Swift Testing unit tests
 xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BirthdayTests
 ```
-They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, and list sections.
+They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, list sections, gift notes in reminders, deep links, the widget snapshot, backup merge and the App Group migration.
+
+## App Store
+Everything for the submission is in [`AppStore/Listing.md`](AppStore/Listing.md). Screenshots with sample people (never your contacts):
+```bash
+Tools/Screenshots/capture.sh                  # 6.9" iPhone, English
+LANG_CODE=es Tools/Screenshots/capture.sh     # Spanish
+```
+The privacy policy and support page live in `docs/`; turn on GitHub Pages (branch `main`, folder `/docs`) to publish them.
 
 ## Privacy
-- Birthdays are read from the local Contacts database; in-app entries, notes and settings live in UserDefaults on the device (deleting the app deletes them).
+- Birthdays are read from the local Contacts database; in-app entries, notes and settings live in UserDefaults on the device, in an App Group shared only with the widget (deleting the app deletes them).
+- The widget gets a small snapshot (names, dates, first line of notes) from the app and never reads Contacts itself.
 - No network calls, no analytics, no tracking. The privacy manifest declares no collected data.
 
 ## Roadmap
-- 🧩 Lock Screen / Home Screen widget with the next birthdays
-- 🌐 English / Spanish localization
 - ✍️ "AI birthday text" button
+- 📱 iPad layout (the app is iPhone-only for now)
 
 ## Troubleshooting
 - **Empty list in the Simulator**: the Simulator ships with a few sample contacts; for real data run on your iPhone.

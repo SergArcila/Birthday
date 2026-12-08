@@ -17,7 +17,9 @@ struct BirthdayApp: App {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(AppRouter.shared)
                 .task { await store.reload() }
+                .onOpenURL { AppRouter.shared.handle(url: $0) }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -40,12 +42,30 @@ struct BirthdayApp: App {
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        center.setNotificationCategories(NotificationKeys.categories)
         return true
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
+    }
+
+    /// Tap → open the person (or the list); "Message" → open Messages to that number.
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse) async {
+        let info = response.notification.request.content.userInfo
+        let ids = info[NotificationKeys.entryIDs] as? [String] ?? []
+        let number = info[NotificationKeys.messageNumber] as? String
+        let action = response.actionIdentifier
+        await MainActor.run {
+            if action == NotificationKeys.messageAction, let number, let url = Messaging.smsURL(number) {
+                UIApplication.shared.open(url)
+            } else if !ids.isEmpty {
+                AppRouter.shared.open(entryIDs: ids)
+            }
+        }
     }
 }

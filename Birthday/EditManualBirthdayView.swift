@@ -16,6 +16,7 @@ struct EditManualBirthdayView: View {
     @State private var month = 1
     @State private var day = 1
     @State private var year: Int?
+    @State private var phone = ""
     @State private var confirmDelete = false
 
     var body: some View {
@@ -24,6 +25,9 @@ struct EditManualBirthdayView: View {
                 Section("Name") {
                     TextField("First name", text: $firstName)
                     TextField("Last name", text: $lastName)
+                    TextField("Phone (optional)", text: $phone)
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
                 }
                 Section("Birthday") {
                     BirthdayDateFields(month: $month, day: $day, year: $year)
@@ -57,13 +61,14 @@ struct EditManualBirthdayView: View {
                 month = item.month
                 day = item.day
                 year = BirthdayMath.sanitizedYear(item.year)
+                phone = item.phone ?? ""
             }
         }
     }
 
     private func save() {
         ManualStore.update(ManualBirthday(id: item.id, firstName: firstName, lastName: lastName,
-                                          month: month, day: day, year: year))
+                                          month: month, day: day, year: year, phone: phone))
         onSaved?()
         dismiss()
     }

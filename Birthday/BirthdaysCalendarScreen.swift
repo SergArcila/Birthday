@@ -192,7 +192,7 @@ private struct DayCell: View {
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date.formatted(date: .complete, time: .omitted)))
-        .accessibilityValue(birthdays > 0 ? Text("\(birthdays) birthdays") : Text(""))
+        .accessibilityValue(birthdays > 0 ? Text("\(birthdays) birthdays") : Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

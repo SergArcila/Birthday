@@ -11,13 +11,15 @@ import UIKit
 struct ContentView: View {
     @Environment(BirthdayStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(AppRouter.self) private var router
 
     @State private var showAddSheet = false
     @State private var editingManual: ManualBirthday?
     @State private var editingContact: ContactID?
 
     var body: some View {
-        NavigationStack {
+        @Bindable var router = router
+        NavigationStack(path: $router.upcomingPath) {
             List {
                 if store.contactsDenied {
                     contactsDeniedCard
@@ -58,13 +60,36 @@ struct ContentView: View {
                             .textCase(nil)
                     }
                 }
+
+                if store.hasLoaded, !store.missingBirthdays.isEmpty {
+                    Section {
+                        NavigationLink(value: AppRouter.missingBirthdaysRoute) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Missing birthdays")
+                                    Text("\(store.missingBirthdays.count) contacts without a birthday")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "person.crop.circle.badge.questionmark")
+                            }
+                        }
+                    }
+                }
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
             .overlay { emptyState }
             .navigationTitle("Birthdays")
             .navigationSubtitle(subtitle)
-            .navigationDestination(for: String.self) { BirthdayDetailView(entryID: $0) }
+            .navigationDestination(for: String.self) { id in
+                if id == AppRouter.missingBirthdaysRoute {
+                    MissingBirthdaysView()
+                } else {
+                    BirthdayDetailView(entryID: id)
+                }
+            }
             .refreshable { await store.reload() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -205,29 +230,28 @@ struct BirthdayRow: View {
         HStack(spacing: 14) {
             AvatarView(entry: entry, size: 46)
             VStack(alignment: .leading, spacing: 3) {
-                Text(entry.fullName)
-                    .font(.body.weight(.semibold))
-                    .lineLimit(1)
-                HStack(spacing: 4) {
-                    Text(BirthdayFormat.nextDay(entry, now: now))
-                    if let age = entry.ageTurning(from: now) {
-                        Text("·")
-                        Text("Turns \(age)")
+                // Small icons sit next to the name so the date line has room for "Turns 60".
+                HStack(spacing: 5) {
+                    Text(entry.fullName)
+                        .font(.body.weight(.semibold))
+                        .lineLimit(1)
+                    Group {
+                        if entry.isManual {
+                            Image(systemName: "iphone")
+                                .accessibilityLabel("Added in app")
+                        }
+                        if !store.note(for: entry).isEmpty {
+                            Image(systemName: "gift")
+                                .accessibilityLabel("Has notes")
+                        }
                     }
-                    if entry.isManual {
-                        Image(systemName: "iphone")
-                            .imageScale(.small)
-                            .accessibilityLabel("Added in app")
-                    }
-                    if !store.note(for: entry).isEmpty {
-                        Image(systemName: "gift")
-                            .imageScale(.small)
-                            .accessibilityLabel("Has notes")
-                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+                Text(verbatim: subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer(minLength: 8)
             CountdownBadge(days: days)
@@ -235,8 +259,15 @@ struct BirthdayRow: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
+
+    /// One string, so it truncates once at the end instead of squeezing each piece.
+    private var subtitle: String {
+        let date = BirthdayFormat.nextDay(entry, now: now)
+        guard let age = entry.ageTurning(from: now) else { return date }
+        return date + " · " + String(localized: "Turns \(age)")
+    }
 }
 
 #Preview {
-    ContentView().environment(BirthdayStore())
+    ContentView().environment(BirthdayStore()).environment(AppRouter.shared)
 }
