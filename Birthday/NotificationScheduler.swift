@@ -24,7 +24,7 @@ struct NotificationSettings: Equatable, Sendable {
 
     static let defaultMinutes = 9 * 60      // 9:00 AM
     static let defaultHeadsUpDays = 3
-    static let headsUpChoices = [0, 1, 3, 7]
+    static let headsUpChoices = [0, 1, 3, 7, 14]
 
     var enabled: Bool = true
     /// Reminder time as minutes after midnight (local time).
@@ -59,6 +59,8 @@ struct PlannedNotification: Equatable, Sendable {
     let body: String
     /// Entries whose birthday this reminder is about.
     let entryIDs: [String]
+    /// Phone number for the "Message" action (only when exactly one person, with a number).
+    var messageNumber: String? = nil
 }
 
 enum NotificationScheduler {
@@ -70,6 +72,7 @@ enum NotificationScheduler {
     /// Build the next `limit` reminders after `now`, at most one "today" and one "heads-up"
     /// reminder per day, each grouping every birthday that falls on that day.
     static func plan(entries: [BirthdayEntry],
+                     notes: [String: String] = [:],
                      settings: NotificationSettings,
                      now: Date,
                      calendar: Calendar,
@@ -102,7 +105,8 @@ enum NotificationScheduler {
                     fireComponents: comps,
                     title: todayTitle(for: todays),
                     body: todayBody(for: todays, on: day, calendar: calendar),
-                    entryIDs: todays.map(\.id)))
+                    entryIDs: todays.map(\.id),
+                    messageNumber: todays.count == 1 ? todays[0].phoneNumbers.first : nil))
                 if result.count >= limit { break }
             }
 
@@ -114,7 +118,7 @@ enum NotificationScheduler {
                         identifier: "\(identifierPrefix)headsup.\(stamp)",
                         fireComponents: comps,
                         title: headsUpTitle(for: upcoming, daysAhead: headsUp),
-                        body: String(localized: "Plan a message or a gift."),
+                        body: headsUpBody(for: upcoming, notes: notes),
                         entryIDs: upcoming.map(\.id)))
                     if result.count >= limit { break }
                 }
@@ -151,6 +155,20 @@ enum NotificationScheduler {
         }
         if ages.isEmpty { return String(localized: "Don’t forget to send a message!") }
         return ages.joined(separator: " · ")
+    }
+
+    /// "🎁 Loves roses" for one person, "🎁 Mom: roses · Ana: books" for several,
+    /// or a generic nudge when nobody has notes.
+    static func headsUpBody(for entries: [BirthdayEntry], notes: [String: String], maxLength: Int = 120) -> String {
+        let withNotes = entries.compactMap { e -> (BirthdayEntry, String)? in
+            NotesStore.firstLine(notes[e.id]).map { (e, $0) }
+        }
+        guard !withNotes.isEmpty else { return String(localized: "Plan a message or a gift.") }
+        let text = entries.count == 1
+            ? withNotes[0].1
+            : withNotes.prefix(3).map { "\($0.0.shortName): \($0.1)" }.joined(separator: " · ")
+        let clipped = text.count > maxLength ? String(text.prefix(maxLength - 1)) + "…" : text
+        return "🎁 " + clipped
     }
 
     static func headsUpTitle(for entries: [BirthdayEntry], daysAhead: Int) -> String {
@@ -192,6 +210,7 @@ extension NotificationScheduler {
     /// Returns the number of reminders scheduled.
     @discardableResult
     static func reschedule(entries: [BirthdayEntry],
+                           notes: [String: String] = [:],
                            settings: NotificationSettings = .load(),
                            now: Date = Date(),
                            calendar: Calendar = .current) async -> Int {
@@ -202,7 +221,7 @@ extension NotificationScheduler {
 
         guard settings.enabled, await authorization() == .authorized else { return 0 }
 
-        let planned = plan(entries: entries, settings: settings, now: now, calendar: calendar)
+        let planned = plan(entries: entries, notes: notes, settings: settings, now: now, calendar: calendar)
         var scheduled = 0
         for item in planned {
             let content = UNMutableNotificationContent()
@@ -210,6 +229,13 @@ extension NotificationScheduler {
             content.body = item.body
             content.sound = .default
             content.threadIdentifier = "birthdays"
+            // Tapping opens the person (or the list when several); "Message" texts them.
+            var info: [String: Any] = [NotificationKeys.entryIDs: item.entryIDs]
+            if let number = item.messageNumber {
+                info[NotificationKeys.messageNumber] = number
+                content.categoryIdentifier = NotificationKeys.messageCategory
+            }
+            content.userInfo = info
             let trigger = UNCalendarNotificationTrigger(dateMatching: item.fireComponents, repeats: false)
             do {
                 try await center.add(UNNotificationRequest(identifier: item.identifier, content: content, trigger: trigger))

@@ -16,6 +16,10 @@ struct SettingsView: View {
     @State private var authorization: NotificationScheduler.Authorization = .authorized
     @State private var pendingCount = 0
     @State private var testMessage: String?
+    @State private var exportDocument: BackupDocument?
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var backupMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -67,6 +71,22 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button { prepareExport() } label: {
+                        Label("Export Backup", systemImage: "square.and.arrow.up")
+                    }
+                    Button { showImporter = true } label: {
+                        Label("Import Backup", systemImage: "square.and.arrow.down")
+                    }
+                    if let backupMessage {
+                        Text(backupMessage).font(.footnote).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Backup")
+                } footer: {
+                    Text("Saves your “In App Only” birthdays and notes to a file you keep, for example in iCloud Drive. Birthdays in Contacts are already backed up by Contacts.")
+                }
+
+                Section {
                     Label("Everything stays on this iPhone. No accounts, no tracking, no network.", systemImage: "lock.shield")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -85,6 +105,16 @@ struct SettingsView: View {
             }
             .onChange(of: minutes) { Task { await applyChanges() } }
             .onChange(of: headsUpDays) { Task { await applyChanges() } }
+            .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json,
+                          defaultFilename: backupFilename) { result in
+                switch result {
+                case .success: backupMessage = String(localized: "Backup saved.")
+                case .failure: backupMessage = String(localized: "Couldn’t save the backup.")
+                }
+            }
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+                Task { await importBackup(result) }
+            }
         }
     }
 
@@ -109,6 +139,7 @@ struct SettingsView: View {
         case 0: return String(localized: "Off")
         case 1: return String(localized: "1 day before")
         case 7: return String(localized: "1 week before")
+        case 14: return String(localized: "2 weeks before")
         default: return String(localized: "\(days) days before")
         }
     }
@@ -121,6 +152,37 @@ struct SettingsView: View {
     private func refreshStatus() async {
         authorization = await NotificationScheduler.authorization()
         pendingCount = await NotificationScheduler.pendingCount()
+    }
+
+    // MARK: - Backup
+
+    private var backupFilename: String {
+        String(localized: "Birthday Backup \(Date().formatted(.iso8601.year().month().day()))")
+    }
+
+    private func prepareExport() {
+        let backup = BirthdayBackup.make(manual: ManualStore.load(), entries: store.entries, notes: store.notes)
+        do {
+            exportDocument = BackupDocument(data: try backup.encoded())
+            showExporter = true
+        } catch {
+            backupMessage = String(localized: "Couldn’t create the backup.")
+        }
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) async {
+        guard case .success(let url) = result else { return }
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let backup = try? BirthdayBackup.decode(data) else {
+            backupMessage = String(localized: "That file isn’t a Birthday backup.")
+            return
+        }
+        let merged = backup.merge(intoManual: ManualStore.load(), entries: store.entries, notes: store.notes)
+        if merged.addedBirthdays > 0 { ManualStore.save(merged.manual) }
+        await store.replaceNotes(merged.notes)
+        await store.reload()
+        backupMessage = String(localized: "Imported \(merged.addedBirthdays) birthdays and \(merged.importedNotes) notes.")
     }
 
     private func sendTest() async {

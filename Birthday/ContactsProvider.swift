@@ -28,8 +28,14 @@ enum ContactsProvider {
         try await store.requestAccess(for: .contacts)
     }
 
-    /// Reads every contact that has a birthday. Runs off the main thread.
-    static func fetchBirthdays() async throws -> [BirthdayEntry] {
+    struct Scan: Sendable {
+        var birthdays: [BirthdayEntry] = []
+        /// Named contacts with no birthday saved, A–Z.
+        var missing: [MissingBirthdayContact] = []
+    }
+
+    /// Reads every contact: those with a birthday, and those without one. Runs off the main thread.
+    static func fetchBirthdays() async throws -> Scan {
         try await Task.detached(priority: .userInitiated) {
             let keys: [CNKeyDescriptor] = [
                 CNContactIdentifierKey as CNKeyDescriptor,
@@ -40,10 +46,18 @@ enum ContactsProvider {
                 CNContactThumbnailImageDataKey as CNKeyDescriptor
             ]
             let request = CNContactFetchRequest(keysToFetch: keys)
-            var items: [BirthdayEntry] = []
+            var scan = Scan()
             try store.enumerateContacts(with: request) { c, _ in
-                guard let b = c.birthday, let m = b.month, let d = b.day else { return }
-                items.append(BirthdayEntry(
+                guard let b = c.birthday, let m = b.month, let d = b.day else {
+                    let name = [c.givenName, c.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+                    if !name.isEmpty {
+                        scan.missing.append(MissingBirthdayContact(
+                            id: c.identifier, firstName: c.givenName, lastName: c.familyName,
+                            imageData: c.thumbnailImageData))
+                    }
+                    return
+                }
+                scan.birthdays.append(BirthdayEntry(
                     source: .contact(id: c.identifier),
                     firstName: c.givenName,
                     lastName: c.familyName,
@@ -52,9 +66,20 @@ enum ContactsProvider {
                     imageData: c.thumbnailImageData
                 ))
             }
-            return items
+            scan.missing.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            return scan
         }.value
     }
+}
+
+struct MissingBirthdayContact: Identifiable, Hashable, Sendable {
+    let id: String          // CNContact.identifier
+    let firstName: String
+    let lastName: String
+    let imageData: Data?
+
+    var name: String { [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ") }
+    var initials: String { [firstName, lastName].compactMap(\.first).map(String.init).joined().uppercased() }
 }
 
 struct ContactLite: Identifiable, Hashable {

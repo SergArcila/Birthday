@@ -9,51 +9,31 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Colors
-
-enum Theme {
-    /// A stable color per person, so avatars keep their color between launches.
-    static func color(for name: String) -> Color {
-        let palette: [Color] = [.pink, .orange, .purple, .indigo, .teal, .mint, .blue, .red, .cyan, .brown]
-        var hash: UInt32 = 5381
-        for scalar in name.unicodeScalars { hash = (hash &* 33) &+ scalar.value }
-        return palette[Int(hash % UInt32(palette.count))]
-    }
-
-    /// Animated-feeling mesh used behind celebratory surfaces.
-    static var celebrationMesh: MeshGradient {
-        MeshGradient(
-            width: 3, height: 3,
-            points: [[0, 0], [0.5, 0], [1, 0],
-                     [0, 0.5], [0.65, 0.45], [1, 0.5],
-                     [0, 1], [0.5, 1], [1, 1]],
-            colors: [.pink, .orange, .yellow,
-                     .purple, .pink, .orange,
-                     .indigo, .purple, .pink]
-        )
-    }
-}
-
 // MARK: - Avatar
 
 struct AvatarView: View {
-    let entry: BirthdayEntry
+    let name: String
+    let initials: String
+    let imageData: Data?
     var size: CGFloat = 44
+
+    init(entry: BirthdayEntry, size: CGFloat = 44) {
+        self.init(name: entry.fullName, initials: entry.initials, imageData: entry.imageData, size: size)
+    }
+
+    init(name: String, initials: String, imageData: Data?, size: CGFloat = 44) {
+        self.name = name
+        self.initials = initials
+        self.imageData = imageData
+        self.size = size
+    }
 
     var body: some View {
         Group {
-            if let data = entry.imageData, let image = UIImage(data: data) {
+            if let data = imageData, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                let base = Theme.color(for: entry.fullName)
-                ZStack {
-                    LinearGradient(colors: [base.mix(with: .white, by: 0.25), base],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Text(entry.initials)
-                        .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .minimumScaleFactor(0.5)
-                }
+                InitialsAvatar(name: name, initials: initials, size: size)
             }
         }
         .frame(width: size, height: size)
@@ -68,7 +48,7 @@ struct AvatarStack: View {
     var size: CGFloat = 56
 
     var body: some View {
-        HStack(spacing: -size * 0.3) {
+        HStack(spacing: -size * 0.15) {
             ForEach(entries.prefix(3)) { entry in
                 AvatarView(entry: entry, size: size)
                     .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 2))
@@ -198,7 +178,7 @@ struct HeroCard: View {
             }
 
             HStack(spacing: 14) {
-                AvatarStack(entries: entries, size: 56)
+                AvatarStack(entries: entries, size: entries.count > 1 ? 46 : 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(BirthdayFormat.names(entries))
                         .font(.title2.bold())

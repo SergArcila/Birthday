@@ -108,3 +108,19 @@ extension BirthdayEntry {
         return result
     }
 }
+
+// MARK: - Date math conveniences
+
+extension BirthdayEntry {
+    func nextOccurrence(from now: Date, calendar: Calendar = .current) -> Date? {
+        BirthdayMath.nextOccurrence(month: month, day: day, from: now, calendar: calendar)
+    }
+
+    func daysUntilNext(from now: Date, calendar: Calendar = .current) -> Int {
+        BirthdayMath.daysUntilNext(month: month, day: day, from: now, calendar: calendar)
+    }
+
+    func ageTurning(from now: Date, calendar: Calendar = .current) -> Int? {
+        BirthdayMath.ageTurning(birthYear: year, month: month, day: day, from: now, calendar: calendar)
+    }
+}

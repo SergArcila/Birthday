@@ -263,3 +263,162 @@ struct SectionTests {
         #expect(entry.id == BirthdayEntry.Source.contact(id: "X1").entryID)
     }
 }
+
+// MARK: - Gift notes in reminders
+
+struct HeadsUpBodyTests {
+    @Test func usesTheNoteForOnePerson() {
+        let mom = entry("Mom", "", 12, 10)
+        let body = NotificationScheduler.headsUpBody(for: [mom], notes: [mom.id: "Loves roses\nSize M"])
+        #expect(body == "🎁 Loves roses")
+    }
+
+    @Test func fallsBackWithoutNotes() {
+        let mom = entry("Mom", "", 12, 10)
+        #expect(NotificationScheduler.headsUpBody(for: [mom], notes: [:]) == "Plan a message or a gift.")
+    }
+
+    @Test func namesPeopleWhenSeveralHaveNotes() {
+        let a = entry("Ana", "Pérez", 12, 10), b = entry("Carlos", "Ruiz", 12, 10), c = entry("Lu", "", 12, 10)
+        let body = NotificationScheduler.headsUpBody(for: [a, b, c], notes: [a.id: "Books", b.id: "Coffee"])
+        #expect(body == "🎁 Ana: Books · Carlos: Coffee")
+    }
+
+    @Test func longNotesAreClipped() {
+        let mom = entry("Mom", "", 12, 10)
+        let body = NotificationScheduler.headsUpBody(for: [mom], notes: [mom.id: String(repeating: "a", count: 300)],
+                                                     maxLength: 20)
+        #expect(body == "🎁 " + String(repeating: "a", count: 19) + "…")
+    }
+
+    @Test func singleBirthdayWithPhoneGetsMessageAction() {
+        let s = NotificationSettings(enabled: true, minutesAfterMidnight: 540, headsUpDays: 0)
+        let solo = NotificationScheduler.plan(entries: [entry("Mom", "", 12, 10, phones: ["555-0100"])],
+                                              settings: s, now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(solo.first?.messageNumber == "555-0100")
+
+        let pair = NotificationScheduler.plan(entries: [entry("Mom", "", 12, 10, phones: ["555-0100"]),
+                                                        entry("Dad", "", 12, 10, phones: ["555-0101"])],
+                                              settings: s, now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(pair.first?.messageNumber == nil)
+    }
+}
+
+// MARK: - Deep links
+
+struct DeepLinkTests {
+    @Test func personRoundTrips() {
+        let link = DeepLink.person("manual:ABC-123")
+        #expect(DeepLink(url: link.url) == link)
+        #expect(link.url.absoluteString == "birthdayreminders://person?id=manual:ABC-123")
+    }
+
+    @Test func upcomingRoundTrips() {
+        #expect(DeepLink(url: DeepLink.upcoming.url) == .upcoming)
+    }
+
+    @Test func rejectsOtherURLs() {
+        #expect(DeepLink(url: URL(string: "https://example.com/person?id=1")!) == nil)
+        #expect(DeepLink(url: URL(string: "birthdayreminders://person")!) == nil)
+        #expect(DeepLink(url: URL(string: "birthdayreminders://unknown")!) == nil)
+    }
+}
+
+// MARK: - Widget snapshot
+
+struct WidgetSnapshotTests {
+    private func person(_ name: String, _ m: Int, _ d: Int, year: Int? = nil) -> WidgetPerson {
+        WidgetPerson(id: name, name: name, shortName: name, initials: String(name.prefix(1)),
+                     month: m, day: d, year: year, note: nil)
+    }
+
+    @Test func sortsBySoonestThenName() {
+        let snap = WidgetSnapshot(people: [person("Zoe", 1, 5), person("Ben", 12, 7), person("Ana", 12, 7),
+                                           person("Cy", 12, 20, year: 2000)])
+        let up = snap.upcoming(from: date(2026, 12, 7, 10), calendar: cal)
+        #expect(up.map(\.person.name) == ["Ana", "Ben", "Cy", "Zoe"])
+        #expect(up.map(\.days) == [0, 0, 13, 29])
+        #expect(up[2].age == 26)
+    }
+
+    @Test func respectsLimit() {
+        let snap = WidgetSnapshot(people: (1...9).map { person("P\($0)", 1, $0) })
+        #expect(snap.upcoming(from: date(2026, 12, 7), calendar: cal, limit: 3).count == 3)
+    }
+
+    @Test func savesOnlyWhenChanged() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("snap-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let snap = WidgetSnapshot(people: [person("Mom", 12, 7)])
+        #expect(snap.save(to: url))
+        #expect(!snap.save(to: url))
+        #expect(WidgetSnapshot.load(from: url) == snap)
+    }
+}
+
+// MARK: - Backup
+
+struct BackupTests {
+    private func manual(_ first: String, _ m: Int, _ d: Int) -> ManualBirthday {
+        ManualBirthday(firstName: first, lastName: "", month: m, day: d, year: nil)
+    }
+
+    @Test func encodesAndDecodes() throws {
+        let grandpa = manual("Grandpa", 3, 4)
+        let backup = BirthdayBackup.make(manual: [grandpa], entries: [grandpa.entry],
+                                         notes: [grandpa.entry.id: "Crosswords", "contact:gone": "dropped"],
+                                         now: date(2026, 12, 7))
+        #expect(backup.notes.count == 1)              // notes for people who no longer exist are left out
+        let decoded = try BirthdayBackup.decode(backup.encoded())
+        #expect(decoded == backup)
+    }
+
+    @Test func mergeAddsNewSkipsDuplicatesAndMatchesNotesByName() {
+        // Exported on the old phone: Grandpa (in-app) and a note on contact "Mom".
+        let grandpa = manual("Grandpa", 3, 4)
+        let oldMom = BirthdayEntry(source: .contact(id: "OLD"), firstName: "Mom", lastName: "",
+                                   month: 5, day: 9, year: nil)
+        let backup = BirthdayBackup.make(manual: [grandpa], entries: [grandpa.entry, oldMom],
+                                         notes: [oldMom.id: "Roses", grandpa.entry.id: "Socks"])
+
+        // New phone: Mom has a different contact id and already has a note.
+        let newMom = BirthdayEntry(source: .contact(id: "NEW"), firstName: "Mom", lastName: "",
+                                   month: 5, day: 9, year: nil)
+        let result = backup.merge(intoManual: [], entries: [newMom], notes: [newMom.id: "Chocolate"])
+        #expect(result.addedBirthdays == 1)
+        #expect(result.importedNotes == 2)
+        #expect(result.notes[newMom.id] == "Chocolate\nRoses")
+        #expect(result.notes[grandpa.entry.id] == "Socks")
+
+        // Importing the same file again changes nothing.
+        let again = backup.merge(intoManual: result.manual, entries: [newMom] + result.manual.map(\.entry),
+                                 notes: result.notes)
+        #expect(again.addedBirthdays == 0)
+        #expect(again.importedNotes == 0)
+        #expect(again.notes == result.notes)
+    }
+}
+
+// MARK: - App Group migration
+
+struct AppGroupMigrationTests {
+    private func fresh() -> UserDefaults {
+        let name = "AppGroupTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func copiesMissingKeysAndKeepsExistingOnes() {
+        let old = fresh(), new = fresh()
+        old.set(Data("manual".utf8), forKey: "manual_birthdays_v1")
+        old.set(["a": "old note"], forKey: "person_notes_v1")
+        new.set(["a": "newer note"], forKey: "person_notes_v1")
+
+        AppGroup.migrateLegacyDefaults(from: old, to: new)
+
+        #expect(new.data(forKey: "manual_birthdays_v1") == Data("manual".utf8))
+        #expect(new.dictionary(forKey: "person_notes_v1") as? [String: String] == ["a": "newer note"])
+        #expect(old.data(forKey: "manual_birthdays_v1") != nil)     // old copy left in place
+    }
+}

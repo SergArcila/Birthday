@@ -17,6 +17,7 @@ struct AddManualBirthdayView: View {
     @State private var month = Calendar.current.component(.month, from: Date())
     @State private var day = Calendar.current.component(.day, from: Date())
     @State private var year: Int?
+    @State private var phone = ""
 
     var body: some View {
         Form {
@@ -25,6 +26,9 @@ struct AddManualBirthdayView: View {
                     .textContentType(.givenName)
                 TextField("Last name", text: $lastName)
                     .textContentType(.familyName)
+                TextField("Phone (optional)", text: $phone)
+                    .textContentType(.telephoneNumber)
+                    .keyboardType(.phonePad)
             }
             Section {
                 BirthdayDateFields(month: $month, day: $day, year: $year)
@@ -45,7 +49,7 @@ struct AddManualBirthdayView: View {
 
     private func save() {
         ManualStore.add(ManualBirthday(firstName: firstName, lastName: lastName,
-                                       month: month, day: day, year: year))
+                                       month: month, day: day, year: year, phone: phone))
         onSaved?()
         dismiss()
     }
