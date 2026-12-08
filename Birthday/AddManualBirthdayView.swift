@@ -19,28 +19,26 @@ struct AddManualBirthdayView: View {
     @State private var yearText = ""   // optional
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Name") {
-                    TextField("First name", text: $firstName)
-                    TextField("Last name", text: $lastName)
-                }
-                Section("Birthday") {
-                    Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text("\($0)") } }
-                    Picker("Day", selection: $day) { ForEach(1...31, id: \.self) { Text("\($0)") } }
-                    TextField("Year (optional)", text: $yearText)
-                        .keyboardType(.numberPad)
-                }
+        Form {
+            Section("Name") {
+                TextField("First name", text: $firstName)
+                TextField("Last name", text: $lastName)
             }
-            .navigationTitle("Add Birthday")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty || day < 1 || day > 31)
-                }
+            Section {
+                Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text("\($0)") } }
+                Picker("Day", selection: $day) { ForEach(1...31, id: \.self) { Text("\($0)") } }
+                TextField("Year (optional)", text: $yearText)
+                    .keyboardType(.numberPad)
+            } header: {
+                Text("Birthday")
+            } footer: {
+                Text("Saved only in this app, not in your Contacts.")
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { save() }
+                    .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty || day < 1 || day > 31)
             }
         }
     }

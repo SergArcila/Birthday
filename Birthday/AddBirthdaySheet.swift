@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct AddBirthdaySheet: View {
-    enum Mode: String, CaseIterable { case contacts = "Contacts", newContact = "New Contact" }
+    enum Mode: String, CaseIterable {
+        case contacts = "Contacts"
+        case newContact = "New Contact"
+        case manual = "In App Only"
+    }
 
     @Environment(\.dismiss) private var dismiss
     var onSaved: (() -> Void)?
@@ -30,7 +34,11 @@ struct AddBirthdaySheet: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
 
-                if mode == .contacts { contactsPane } else { newContactPane }
+                switch mode {
+                case .contacts: contactsPane
+                case .newContact: newContactPane
+                case .manual: manualPane
+                }
             }
             .navigationTitle("Add Birthday")
             .toolbar {
@@ -90,6 +98,14 @@ struct AddBirthdaySheet: View {
             dismiss()
         }
         .navigationBarBackButtonHidden(true)
+    }
+
+    // MARK: - In-app only (not saved to Contacts)
+    var manualPane: some View {
+        AddManualBirthdayView {
+            onSaved?()
+            dismiss()
+        }
     }
 
     // Helpers
