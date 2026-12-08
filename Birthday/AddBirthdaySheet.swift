@@ -8,33 +8,50 @@
 import SwiftUI
 
 struct AddBirthdaySheet: View {
-    enum Mode: String, CaseIterable { case contacts = "Contacts", newContact = "New Contact" }
+    enum Mode: String, CaseIterable, Identifiable {
+        case contacts, newContact, manual
+        var id: Self { self }
+        var title: LocalizedStringKey {
+            switch self {
+            case .contacts: "Contacts"
+            case .newContact: "New Contact"
+            case .manual: "In App Only"
+            }
+        }
+    }
 
     @Environment(\.dismiss) private var dismiss
     var onSaved: (() -> Void)?
 
     @State private var mode: Mode = .contacts
-    @State private var searchText: String = ""
+    @State private var searchText = ""
     @State private var results: [ContactLite] = []
     @State private var isSearching = false
-
-    private struct ContactID: Identifiable { let id: String }
     @State private var editing: ContactID?
 
     var body: some View {
         NavigationStack {
-            VStack {
-                Picker("Mode", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            Group {
+                switch mode {
+                case .contacts: contactsPane
+                case .newContact: NewContactView { onSaved?(); dismiss() }
+                case .manual: AddManualBirthdayView { onSaved?(); dismiss() }
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("Add from", selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
-
-                if mode == .contacts { contactsPane } else { newContactPane }
+                .padding(.bottom, 8)
             }
             .navigationTitle("Add Birthday")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark", role: .close) { dismiss() }
+                }
             }
             .sheet(item: $editing) { id in
                 ContactBirthdayEditorView(contactId: id.id) { onSaved?() }
@@ -43,74 +60,69 @@ struct AddBirthdaySheet: View {
     }
 
     // MARK: - Contacts mode
-    var contactsPane: some View {
-        VStack(spacing: 0) {
-            HStack {
-                TextField("Search contacts", text: $searchText)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit { Task { await runSearch() } }
-                Button { Task { await runSearch() } } label: { Image(systemName: "magnifyingglass") }
-                    .disabled(searchText.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            .padding()
 
-            if isSearching { ProgressView().padding(.top, 16) }
-
-            List {
-                if results.isEmpty && !isSearching && !searchText.isEmpty {
-                    ContentUnavailableView("No matches",
-                        systemImage: "person.crop.circle.badge.questionmark",
-                        description: Text("Try a different name."))
-                } else {
-                    ForEach(results, id: \.id) { c in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text("\(c.givenName) \(c.familyName)".trimmingCharacters(in: .whitespaces))
-                                    .font(.headline)
-                                Text(birthdaySummary(c))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button(c.month == nil ? "Add" : "Edit") {
-                                editing = .init(id: c.id)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
+    private var contactsPane: some View {
+        List {
+            Section {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search contacts", text: $searchText)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.words)
+                    if isSearching { ProgressView() }
+                }
+            } footer: {
+                if searchText.isEmpty {
+                    Text("Find someone in your Contacts to add or change their birthday.")
                 }
             }
+
+            if !results.isEmpty {
+                Section {
+                    ForEach(results) { contact in
+                        Button { editing = ContactID(id: contact.id) } label: {
+                            contactRow(contact)
+                        }
+                        .tint(.primary)
+                    }
+                }
+            } else if searchText.trimmingCharacters(in: .whitespaces).count >= 2 && !isSearching {
+                ContentUnavailableView("No matches",
+                                       systemImage: "person.crop.circle.badge.questionmark",
+                                       description: Text("Try a different name."))
+            }
+        }
+        .task(id: searchText) {
+            try? await Task.sleep(for: .milliseconds(250))   // debounce while typing
+            guard !Task.isCancelled else { return }
+            await runSearch()
         }
     }
 
-    // MARK: - Manual mode
-    var newContactPane: some View {
-        NewContactView {
-            onSaved?()
-            dismiss()
+    private func contactRow(_ c: ContactLite) -> some View {
+        let entry = BirthdayEntry(source: .contact(id: c.id), firstName: c.givenName, lastName: c.familyName,
+                                  month: c.month ?? 1, day: c.day ?? 1, year: c.year)
+        return HStack(spacing: 12) {
+            AvatarView(entry: entry, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.fullName).font(.body.weight(.semibold))
+                Text(c.month == nil ? String(localized: "No birthday yet") : BirthdayFormat.monthDay(entry))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: c.month == nil ? "plus.circle.fill" : "pencil.circle.fill")
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
         }
-        .navigationBarBackButtonHidden(true)
-    }
-
-    // Helpers
-    func birthdaySummary(_ c: ContactLite) -> String {
-        if let m = c.month, let d = c.day {
-            if let y = c.year { return "Birthday: \(m)/\(d)/\(y)" }
-            return "Birthday: \(m)/\(d)"
-        }
-        return "No birthday set"
     }
 
     @MainActor
-    func runSearch() async {
+    private func runSearch() async {
         let q = searchText.trimmingCharacters(in: .whitespaces)
         guard q.count >= 2 else { results = []; return }
         isSearching = true
         defer { isSearching = false }
-        do {
-            results = try await ContactsProvider.searchContacts(matching: q)
-        } catch {
-            results = []
-        }
+        results = (try? await ContactsProvider.searchContacts(matching: q)) ?? []
     }
 }

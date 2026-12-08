@@ -2,53 +2,50 @@
 //  AddManualBirthdayView.swift
 //  Birthday
 //
-//  Created by Sergio Arcila on 8/19/25.
+//  Adds a birthday that lives only in this app (not in Contacts).
+//  Embedded in AddBirthdaySheet, which provides the navigation bar.
 //
 
 import SwiftUI
 
 struct AddManualBirthdayView: View {
     @Environment(\.dismiss) private var dismiss
-
     var onSaved: (() -> Void)?
 
     @State private var firstName = ""
     @State private var lastName = ""
-    @State private var month = 1
-    @State private var day = 1
-    @State private var yearText = ""   // optional
+    @State private var month = Calendar.current.component(.month, from: Date())
+    @State private var day = Calendar.current.component(.day, from: Date())
+    @State private var year: Int?
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Name") {
-                    TextField("First name", text: $firstName)
-                    TextField("Last name", text: $lastName)
-                }
-                Section("Birthday") {
-                    Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text("\($0)") } }
-                    Picker("Day", selection: $day) { ForEach(1...31, id: \.self) { Text("\($0)") } }
-                    TextField("Year (optional)", text: $yearText)
-                        .keyboardType(.numberPad)
-                }
+        Form {
+            Section("Name") {
+                TextField("First name", text: $firstName)
+                    .textContentType(.givenName)
+                TextField("Last name", text: $lastName)
+                    .textContentType(.familyName)
             }
-            .navigationTitle("Add Birthday")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty || day < 1 || day > 31)
-                }
+            Section {
+                BirthdayDateFields(month: $month, day: $day, year: $year)
+            } header: {
+                Text("Birthday")
+            } footer: {
+                Text("Saved only in this app, not in your Contacts.")
+            }
+        }
+        .clampingDay(month: month, day: $day, year: year)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save", systemImage: "checkmark") { save() }
+                    .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
     }
 
     private func save() {
-        let year = Int(yearText)
-        let item = ManualBirthday(firstName: firstName, lastName: lastName, month: month, day: day, year: year)
-        ManualStore.add(item)
+        ManualStore.add(ManualBirthday(firstName: firstName, lastName: lastName,
+                                       month: month, day: day, year: year))
         onSaved?()
         dismiss()
     }

@@ -30,8 +30,17 @@ struct ManualBirthday: Identifiable, Codable, Hashable {
     }
 }
 
+extension ManualBirthday {
+    var entry: BirthdayEntry {
+        BirthdayEntry(source: .manual(id: id), firstName: firstName, lastName: lastName,
+                      month: month, day: day, year: year)
+    }
+}
+
 enum ManualStore {
     private static let key = "manual_birthdays_v1"
+    /// Posted after any change so the app can refresh the list and reschedule reminders.
+    static let didChange = Notification.Name("ManualStore.didChange")
 
     static func load() -> [ManualBirthday] {
         guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
@@ -41,6 +50,7 @@ enum ManualStore {
     static func save(_ items: [ManualBirthday]) {
         let data = try? JSONEncoder().encode(items)
         UserDefaults.standard.set(data, forKey: key)
+        NotificationCenter.default.post(name: didChange, object: nil)
     }
 
     static func add(_ item: ManualBirthday) {
@@ -53,6 +63,7 @@ enum ManualStore {
         var items = load()
         if let idx = items.firstIndex(where: { $0.id == id }) {
             items.remove(at: idx)
+            NotesStore.remove(entryID: BirthdayEntry.Source.manual(id: id).entryID)
             save(items)
         }
     }

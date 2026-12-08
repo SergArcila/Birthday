@@ -21,3 +21,6 @@ xcuserdata/
 
 # Other
 *.dSYM
+
+# Xcode per-user state
+*.xcuserdatad/

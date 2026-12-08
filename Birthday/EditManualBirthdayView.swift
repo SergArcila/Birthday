@@ -2,8 +2,6 @@
 //  EditManualBirthdayView.swift
 //  Birthday
 //
-//  Created by Sergio Arcila on 8/19/25.
-//
 
 import SwiftUI
 
@@ -17,7 +15,8 @@ struct EditManualBirthdayView: View {
     @State private var lastName = ""
     @State private var month = 1
     @State private var day = 1
-    @State private var yearText = ""
+    @State private var year: Int?
+    @State private var confirmDelete = false
 
     var body: some View {
         NavigationStack {
@@ -27,39 +26,44 @@ struct EditManualBirthdayView: View {
                     TextField("Last name", text: $lastName)
                 }
                 Section("Birthday") {
-                    Picker("Month", selection: $month) { ForEach(1...12, id:\.self) { Text("\($0)") } }
-                    Picker("Day", selection: $day) { ForEach(1...31, id:\.self) { Text("\($0)") } }
-                    TextField("Year (optional)", text: $yearText).keyboardType(.numberPad)
+                    BirthdayDateFields(month: $month, day: $day, year: $year)
+                }
+                Section {
+                    Button("Delete Birthday", role: .destructive) { confirmDelete = true }
                 }
             }
-            .navigationTitle("Edit")
+            .clampingDay(month: month, day: $day, year: year)
+            .navigationTitle("Edit Birthday")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty || day < 1 || day > 31)
+                    Button("Save", systemImage: "checkmark") { save() }
+                        .disabled(firstName.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog("Delete this birthday?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    ManualStore.remove(id: item.id)
+                    onSaved?()
+                    dismiss()
                 }
             }
             .onAppear {
                 firstName = item.firstName
-                lastName  = item.lastName
-                month     = item.month
-                day       = item.day
-                yearText  = item.year.map(String.init) ?? ""
+                lastName = item.lastName
+                month = item.month
+                day = item.day
+                year = BirthdayMath.sanitizedYear(item.year)
             }
         }
     }
 
     private func save() {
-        let updated = ManualBirthday(
-            id: item.id,
-            firstName: firstName,
-            lastName: lastName,
-            month: month,
-            day: day,
-            year: Int(yearText)
-        )
-        ManualStore.update(updated)
+        ManualStore.update(ManualBirthday(id: item.id, firstName: firstName, lastName: lastName,
+                                          month: month, day: day, year: year))
         onSaved?()
         dismiss()
     }

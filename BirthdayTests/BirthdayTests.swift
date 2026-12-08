@@ -2,16 +2,264 @@
 //  BirthdayTests.swift
 //  BirthdayTests
 //
-//  Created by Sergio Arcila on 8/19/25.
+//  Date math and notification planning. All tests use a fixed calendar/time zone and a
+//  fixed "now" so they're deterministic.
 //
 
+import Foundation
 import Testing
 @testable import Birthday
 
-struct BirthdayTests {
+private let cal: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "America/New_York")!
+    c.locale = Locale(identifier: "en_US_POSIX")
+    return c
+}()
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) -> Date {
+    cal.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+}
+
+private func entry(_ first: String, _ last: String = "", _ m: Int, _ d: Int, year: Int? = nil,
+                   manual: Bool = false, phones: [String] = []) -> BirthdayEntry {
+    BirthdayEntry(source: manual ? .manual(id: UUID()) : .contact(id: UUID().uuidString),
+                  firstName: first, lastName: last, month: m, day: d, year: year, phoneNumbers: phones)
+}
+
+// MARK: - BirthdayMath
+
+struct BirthdayMathTests {
+    @Test func birthdayTodayCountsAsToday() {
+        let now = date(2026, 12, 7, 15, 30)
+        #expect(BirthdayMath.nextOccurrence(month: 12, day: 7, from: now, calendar: cal) == date(2026, 12, 7))
+        #expect(BirthdayMath.daysUntilNext(month: 12, day: 7, from: now, calendar: cal) == 0)
     }
 
+    @Test func tomorrowAndLaterThisYear() {
+        let now = date(2026, 12, 7, 23, 59)
+        #expect(BirthdayMath.daysUntilNext(month: 12, day: 8, from: now, calendar: cal) == 1)
+        #expect(BirthdayMath.daysUntilNext(month: 12, day: 31, from: now, calendar: cal) == 24)
+    }
+
+    @Test func yearWrap() {
+        let now = date(2026, 12, 30, 12)
+        #expect(BirthdayMath.nextOccurrence(month: 1, day: 2, from: now, calendar: cal) == date(2027, 1, 2))
+        #expect(BirthdayMath.daysUntilNext(month: 1, day: 2, from: now, calendar: cal) == 3)
+        // Yesterday's birthday is ~a year away.
+        #expect(BirthdayMath.daysUntilNext(month: 12, day: 29, from: now, calendar: cal) == 364)
+    }
+
+    @Test func leapDayInNonLeapYearIsFeb28() {
+        #expect(BirthdayMath.nextOccurrence(month: 2, day: 29, from: date(2027, 1, 1), calendar: cal) == date(2027, 2, 28))
+        #expect(BirthdayMath.isCelebrated(month: 2, day: 29, on: date(2027, 2, 28), calendar: cal))
+        #expect(!BirthdayMath.isCelebrated(month: 2, day: 29, on: date(2027, 3, 1), calendar: cal))
+    }
+
+    @Test func leapDayInLeapYearIsFeb29() {
+        #expect(BirthdayMath.nextOccurrence(month: 2, day: 29, from: date(2028, 1, 1), calendar: cal) == date(2028, 2, 29))
+        #expect(!BirthdayMath.isCelebrated(month: 2, day: 29, on: date(2028, 2, 28), calendar: cal))
+        // After Feb 28 in a non-leap year, the next one is Feb 29 of the following leap year.
+        #expect(BirthdayMath.nextOccurrence(month: 2, day: 29, from: date(2027, 3, 1), calendar: cal) == date(2028, 2, 29))
+    }
+
+    @Test func impossibleDayIsClampedToEndOfMonth() {
+        #expect(BirthdayMath.occurrence(month: 4, day: 31, inYear: 2027, calendar: cal) == date(2027, 4, 30))
+        #expect(BirthdayMath.occurrence(month: 13, day: 1, inYear: 2027, calendar: cal) == nil)
+    }
+
+    @Test func daysUntilAcrossDSTStart() {
+        // US DST starts Sunday, March 8, 2026 (a 23-hour day).
+        #expect(BirthdayMath.daysUntilNext(month: 3, day: 9, from: date(2026, 3, 7, 22), calendar: cal) == 2)
+        // ...and ends Sunday, November 1, 2026 (a 25-hour day).
+        #expect(BirthdayMath.daysUntilNext(month: 11, day: 2, from: date(2026, 10, 31, 1), calendar: cal) == 2)
+    }
+
+    @Test func ageTurning() {
+        let now = date(2026, 12, 7)
+        #expect(BirthdayMath.ageTurning(birthYear: 1990, month: 12, day: 7, from: now, calendar: cal) == 36)
+        // Birthday already passed this year → turning age is for next year.
+        #expect(BirthdayMath.ageTurning(birthYear: 1990, month: 1, day: 5, from: now, calendar: cal) == 37)
+        #expect(BirthdayMath.ageTurning(birthYear: nil, month: 1, day: 5, from: now, calendar: cal) == nil)
+        // Contacts' "no year" placeholder.
+        #expect(BirthdayMath.ageTurning(birthYear: 1604, month: 1, day: 5, from: now, calendar: cal) == nil)
+    }
+}
+
+// MARK: - Merging
+
+struct MergeTests {
+    @Test func duplicatesAcrossSourcesAreRemoved() {
+        let contact = entry("Ána", "Pérez", 5, 3, phones: ["555-0100"])
+        let manual = entry("ana ", " perez", 5, 3, year: 1992, manual: true)
+        let other = entry("Ana", "Pérez", 6, 3, manual: true)   // different day → different person
+        let merged = BirthdayEntry.merge(contacts: [contact], manual: [manual, other])
+        #expect(merged.count == 2)
+        #expect(merged[0].contactId != nil)          // contact wins
+        #expect(merged[0].year == 1992)              // year filled in from manual duplicate
+        #expect(merged[0].phoneNumbers == ["555-0100"])
+    }
+
+    @Test func duplicateContactsAreRemoved() {
+        let merged = BirthdayEntry.merge(contacts: [entry("Mom", "", 8, 1), entry("Mom", "", 8, 1)], manual: [])
+        #expect(merged.count == 1)
+    }
+}
+
+// MARK: - Notification planning
+
+struct NotificationPlanTests {
+    let settings = NotificationSettings(enabled: true, minutesAfterMidnight: 9 * 60, headsUpDays: 3)
+
+    @Test func groupsAllBirthdaysOnOneDayIntoOneNotification() {
+        let entries = [entry("Mom", "", 12, 10), entry("Carlos", "Ruiz", 12, 10), entry("Ana", "Pérez", 12, 10)]
+        let noHeadsUp = NotificationSettings(enabled: true, minutesAfterMidnight: 540, headsUpDays: 0)
+        let plan = NotificationScheduler.plan(entries: entries, settings: noHeadsUp, now: date(2026, 12, 7, 8), calendar: cal)
+        let dec10 = plan.filter { $0.fireComponents.month == 12 && $0.fireComponents.day == 10 && $0.fireComponents.year == 2026 }
+        #expect(dec10.count == 1)
+        #expect(dec10[0].kind == .today)
+        #expect(dec10[0].title == "🎂 Today: Ana, Carlos, Mom")
+        #expect(dec10[0].entryIDs.count == 3)
+    }
+
+    @Test func headsUpFiresNDaysBefore() {
+        let plan = NotificationScheduler.plan(entries: [entry("Ana", "", 12, 10)], settings: settings,
+                                              now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(plan.count >= 2)
+        #expect(plan[0].kind == .headsUp)
+        #expect(plan[0].identifier == "birthday.headsup.2026-12-07")
+        #expect(plan[0].fireComponents == DateComponents(year: 2026, month: 12, day: 7, hour: 9, minute: 0))
+        #expect(plan[0].title == "In 3 days: Ana’s birthday")
+        #expect(plan[1].kind == .today)
+        #expect(plan[1].identifier == "birthday.today.2026-12-10")
+    }
+
+    @Test func tomorrowWording() {
+        let s = NotificationSettings(enabled: true, minutesAfterMidnight: 540, headsUpDays: 1)
+        let plan = NotificationScheduler.plan(entries: [entry("Ana", "", 12, 10)], settings: s,
+                                              now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(plan.first?.title == "Tomorrow: Ana’s birthday")
+    }
+
+    @Test func skipsReminderWhoseTimeAlreadyPassedToday() {
+        let plan = NotificationScheduler.plan(entries: [entry("Ana", "", 12, 7)], settings: settings,
+                                              now: date(2026, 12, 7, 10), calendar: cal)
+        #expect(!plan.contains { $0.identifier == "birthday.today.2026-12-07" })
+        #expect(plan.contains { $0.identifier == "birthday.today.2027-12-07" })
+    }
+
+    @Test func wrapsIntoNextYear() {
+        let plan = NotificationScheduler.plan(entries: [entry("Ana", "", 1, 2)], settings: settings,
+                                              now: date(2026, 12, 30, 8), calendar: cal)
+        #expect(plan.map(\.identifier).prefix(2) == ["birthday.headsup.2026-12-30", "birthday.today.2027-01-02"])
+    }
+
+    @Test func leapDayBirthdayNotifiesOnFeb28InNonLeapYear() {
+        let plan = NotificationScheduler.plan(entries: [entry("Leap", "", 2, 29)], settings: settings,
+                                              now: date(2027, 1, 1), calendar: cal)
+        let today = plan.first { $0.kind == .today }
+        #expect(today?.identifier == "birthday.today.2027-02-28")
+        #expect(plan.first { $0.kind == .headsUp }?.identifier == "birthday.headsup.2027-02-25")
+    }
+
+    @Test func fireTimeIsLocalNineAMOnDSTDay() throws {
+        let plan = NotificationScheduler.plan(entries: [entry("Ana", "", 3, 8)], settings: settings,
+                                              now: date(2026, 3, 1), calendar: cal)
+        let comps = try #require(plan.first { $0.kind == .today }?.fireComponents)
+        #expect(comps.hour == 9 && comps.minute == 0 && comps.timeZone == nil)   // floating local time
+        let fire = try #require(cal.date(from: comps))
+        #expect(cal.component(.hour, from: fire) == 9)
+    }
+
+    @Test func respectsLimitAndIsChronological() {
+        // A birthday on (nearly) every day of the year.
+        var entries: [BirthdayEntry] = []
+        for m in 1...12 { for d in 1...28 { entries.append(entry("P\(m)-\(d)", "", m, d)) } }
+        let plan = NotificationScheduler.plan(entries: entries, settings: settings, now: date(2026, 12, 7, 8), calendar: cal)
+        #expect(plan.count == NotificationScheduler.defaultLimit)
+        let fires = plan.compactMap { cal.date(from: $0.fireComponents) }
+        #expect(fires == fires.sorted())
+        #expect(Set(plan.map(\.identifier)).count == plan.count)
+    }
+
+    @Test func disabledOrEmptyPlansNothing() {
+        var off = settings; off.enabled = false
+        #expect(NotificationScheduler.plan(entries: [entry("Ana", "", 1, 1)], settings: off, now: date(2026, 1, 1), calendar: cal).isEmpty)
+        #expect(NotificationScheduler.plan(entries: [], settings: settings, now: date(2026, 1, 1), calendar: cal).isEmpty)
+    }
+
+    @Test func sharedFirstNamesUseFullNames() {
+        let names = NotificationScheduler.displayNames([entry("Ana", "Pérez", 1, 1), entry("Ana", "Gómez", 1, 1), entry("Mom", "", 1, 1)])
+        #expect(names == "Ana Pérez, Ana Gómez, Mom")
+    }
+
+    @Test func manyNamesAreTruncated() {
+        let names = NotificationScheduler.displayNames((1...6).map { entry("P\($0)", "", 1, 1) })
+        #expect(names == "P1, P2, P3 + 3 more")
+    }
+
+    @Test func bodyMentionsAgesWhenKnown() {
+        let body = NotificationScheduler.todayBody(for: [entry("Ana", "", 12, 10, year: 1990)], on: date(2026, 12, 10), calendar: cal)
+        #expect(body == "Ana turns 36")
+    }
+}
+
+// MARK: - List sections
+
+struct SectionTests {
+    @Test func groupsIntoTodayWeekMonthLater() {
+        let now = date(2026, 12, 7, 12)
+        let entries = [entry("Later", "", 3, 1), entry("Today", "", 12, 7), entry("Week", "", 12, 14),
+                       entry("Month", "", 12, 20), entry("Tomorrow", "", 12, 8)]
+        let sections = BirthdaySection.group(entries, now: now, calendar: cal)
+        #expect(sections.map(\.kind) == [.today, .thisWeek, .thisMonth, .later])
+        #expect(sections[1].entries.map(\.firstName) == ["Tomorrow", "Week"])
+    }
+
+    @Test func emptySectionsAreOmitted() {
+        let sections = BirthdaySection.group([entry("Later", "", 3, 1)], now: date(2026, 12, 7), calendar: cal)
+        #expect(sections.map(\.kind) == [.later])
+    }
+
+    @Test func countdownWording() {
+        #expect(BirthdayFormat.countdown(0) == "Today")
+        #expect(BirthdayFormat.countdown(1) == "Tomorrow")
+        #expect(BirthdayFormat.countdown(12) == "in 12 days")
+    }
+}
+
+@Suite struct NotesStoreTests {
+    private func freshDefaults() -> UserDefaults {
+        let name = "NotesStoreTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func savesAndClearsNotes() {
+        let d = freshDefaults()
+        let mom = BirthdayEntry.Source.manual(id: UUID()).entryID
+        NotesStore.set("Loves roses 🌹", for: mom, defaults: d)
+        #expect(NotesStore.load(defaults: d)[mom] == "Loves roses 🌹")
+
+        NotesStore.set("   \n", for: mom, defaults: d)        // blank clears it
+        #expect(NotesStore.load(defaults: d)[mom] == nil)
+    }
+
+    @Test func removeOnlyAffectsThatPerson() {
+        let d = freshDefaults()
+        let a = BirthdayEntry.Source.contact(id: "A").entryID
+        let b = BirthdayEntry.Source.contact(id: "B").entryID
+        NotesStore.set("Size M", for: a, defaults: d)
+        NotesStore.set("Likes jazz", for: b, defaults: d)
+        NotesStore.remove(entryID: a, defaults: d)
+        #expect(NotesStore.load(defaults: d) == [b: "Likes jazz"])
+    }
+
+    @Test func entryIDMatchesSource() {
+        let entry = BirthdayEntry(source: .contact(id: "X1"), firstName: "Ana", lastName: "",
+                                  month: 1, day: 2, year: nil)
+        #expect(entry.id == "contact:X1")
+        #expect(entry.id == BirthdayEntry.Source.contact(id: "X1").entryID)
+    }
 }

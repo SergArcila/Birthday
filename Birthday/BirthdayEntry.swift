@@ -1,0 +1,110 @@
+//
+//  BirthdayEntry.swift
+//  Birthday
+//
+//  One unified birthday record, whether it came from Contacts or was entered manually.
+//
+
+import Foundation
+
+struct BirthdayEntry: Identifiable, Hashable, Sendable {
+    enum Source: Hashable, Sendable {
+        case contact(id: String)   // CNContact.identifier
+        case manual(id: UUID)      // ManualBirthday.id
+
+        var entryID: String {
+            switch self {
+            case .contact(let id): "contact:\(id)"
+            case .manual(let id):  "manual:\(id.uuidString)"
+            }
+        }
+    }
+
+    let source: Source
+    var firstName: String
+    var lastName: String
+    var month: Int
+    var day: Int
+    /// Birth year if known (and plausible). `nil` when the year is unknown.
+    var year: Int?
+    var phoneNumbers: [String] = []
+    /// Contact thumbnail photo, if any.
+    var imageData: Data?
+
+    init(source: Source,
+         firstName: String,
+         lastName: String,
+         month: Int,
+         day: Int,
+         year: Int?,
+         phoneNumbers: [String] = [],
+         imageData: Data? = nil) {
+        self.source = source
+        self.firstName = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.lastName = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.month = month
+        self.day = day
+        self.year = BirthdayMath.sanitizedYear(year)
+        self.phoneNumbers = phoneNumbers
+        self.imageData = imageData
+    }
+
+    /// Stable across reloads, so SwiftUI keeps row identity (and notes stay attached).
+    var id: String { source.entryID }
+
+    var contactId: String? {
+        if case .contact(let id) = source { return id }
+        return nil
+    }
+
+    var manualId: UUID? {
+        if case .manual(let id) = source { return id }
+        return nil
+    }
+
+    var isManual: Bool { manualId != nil }
+
+    var initials: String {
+        let letters = [firstName, lastName].compactMap(\.first).map(String.init)
+        return letters.isEmpty ? "🎂" : letters.joined().uppercased()
+    }
+
+    var fullName: String {
+        let name = [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ")
+        return name.isEmpty ? String(localized: "Unnamed") : name
+    }
+
+    /// First name when available; used in notifications ("Today: Ana, Carlos").
+    var shortName: String { firstName.isEmpty ? fullName : firstName }
+
+    /// Two entries with the same normalized name and month/day are treated as the same person.
+    var dedupeKey: String {
+        let folded = fullName
+            .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        return "\(folded)|\(month)|\(day)"
+    }
+}
+
+extension BirthdayEntry {
+    /// Combine contacts and manual entries, removing duplicates.
+    /// Contacts win over manual entries (they carry phone numbers and are editable in Contacts);
+    /// a missing year or phone number on the kept entry is filled in from the duplicate.
+    static func merge(contacts: [BirthdayEntry], manual: [BirthdayEntry]) -> [BirthdayEntry] {
+        var result: [BirthdayEntry] = []
+        var indexByKey: [String: Int] = [:]
+        for entry in contacts + manual {
+            let key = entry.dedupeKey
+            if let i = indexByKey[key] {
+                if result[i].year == nil { result[i].year = entry.year }
+                if result[i].phoneNumbers.isEmpty { result[i].phoneNumbers = entry.phoneNumbers }
+                if result[i].imageData == nil { result[i].imageData = entry.imageData }
+            } else {
+                indexByKey[key] = result.count
+                result.append(entry)
+            }
+        }
+        return result
+    }
+}

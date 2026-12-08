@@ -1,132 +1,87 @@
 # Birthday (iOS)
 
-A tiny SwiftUI app that reads birthdays from your iPhone Contacts and shows an upcoming list **sorted by next occurrence** with a friendly **countdown** (e.g., “in 7 days” / “Today 🎉”). No accounts, no server—everything stays on your device.
+A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays from your iPhone Contacts (plus any you add in the app), shows who's coming up, and sends you **one morning reminder** on each birthday. No accounts, no server, no analytics: everything stays on your device.
 
-**Repository:** https://github.com/SergArcila/Birthday
-
----
-
-## Features (MVP)
-- 📇 Requests Contacts permission and **reads birthdays** (month/day[/year])
-- 🗓️ **Sorted by next occurrence** (wraps to next year automatically)
-- ⏳ **Countdown**: “in X days”, “in 1 day”, “Today 🎉”
-- 🔄 Refresh button
-- 🛡️ **Privacy-first**: no networking, no analytics
+## Features
+- 📇 **Contacts + in-app entries**, merged and de-duplicated (same name and date = same person)
+- 🔔 **Morning reminders**: one notification per birthday day at a time you choose (default 9:00 AM), combining everyone, e.g. "🎂 Today: Ana, Carlos, Mom"
+- ⏰ **Heads-up reminder** 1, 3 (default) or 7 days before, or off: "In 3 days: Ana's birthday"
+- ✨ **Modern iOS 26+ design**: Liquid Glass tab bar, toolbars and buttons, a hero card for today's / the next birthday, contact photos or colorful initials
+- 🗂️ **Sections**: Today / This week / This month / Later, with "Today", "Tomorrow", a day countdown and the age they're turning (when the birth year is known)
+- 🔍 Dedicated **Search** tab, pull to refresh, swipe to message, and a **detail page** with Message / Call / Edit
+- 🗓️ Native **Calendar** tab with a dot on every birthday
+- 🎁 **Notes & gift ideas** on each person's page ("Loves roses"), saved only on this iPhone and searchable
+- ✏️ Edit or remove birthdays (Contacts or in-app entries) right from the app
+- 🐸 Feb 29 birthdays are celebrated on Feb 28 in non-leap years
+- 🛡️ **Privacy-first**: no network calls, no tracking, privacy manifest included
 
 ## Requirements
-- Xcode 15+
-- iOS 17+ (runs best on device; the Simulator usually has no contacts)
-- A few contacts with birthdays set (Contacts app → Edit → Birthday)
+- Xcode 26+ (built and tested with Xcode 27 and the iOS 27 SDK)
+- iOS 26.0+ deployment target
+- No third-party dependencies
 
-## Permissions
-The app requests access to Contacts at runtime. Ensure this key is present under the target’s **Info** tab:
+## Running on your iPhone
+1. Open `Birthday.xcodeproj` in Xcode.
+2. Select the **Birthday** target → *Signing & Capabilities* → choose your Team.
+3. Plug in your iPhone (or pair it over Wi-Fi), pick it as the run destination, and press **⌘R**.
+4. First run only: on the iPhone, trust the developer in *Settings → General → VPN & Device Management*, and enable *Developer Mode* if iOS asks.
+5. Allow **Contacts**, then **Notifications** when the app asks.
+6. Open ⚙️ Settings in the app → **Send test notification** to check it works.
 
-- **Privacy – Contacts Usage Description**  
-  `We read birthdays from your Contacts to show reminders.`
+## How reminders work
+iOS lets an app keep at most 64 pending local notifications, so `NotificationScheduler` always schedules a **rolling window of the next 60 reminders**. It rebuilds that window:
+- when the app opens or goes to the background
+- when Contacts or in-app entries change
+- at midnight and when the time zone changes
+- in a background app refresh (`BGAppRefreshTask`) that iOS runs periodically
 
-## Getting Started
-1. Open the project in Xcode and select your iPhone as the run target.
-2. Run the app and tap **Allow** when asked for Contacts access.
-3. If the list is empty, add birthdays to a couple contacts, then tap the **refresh** (↻) button.
+Reminders use "floating" local dates, so 9:00 AM stays 9:00 AM through daylight-saving changes and travel.
 
-## Project Structure
+## Project structure
 ```
 Birthday/
-├─ BirthdayApp.swift          # App entry (SwiftUI)
-├─ ContentView.swift          # UI: list, sorting, countdown
-├─ ContactsProvider.swift     # Contacts access & birthday fetch
-└─ Assets.xcassets
+├─ BirthdayApp.swift              # App entry, scene phase + background refresh hooks
+├─ RootView.swift                 # Tabs: Upcoming, Calendar, Settings, Search
+├─ DesignSystem.swift             # Avatars, countdown badge, hero card, shared date fields
+├─ BirthdayStore.swift            # Loads + merges Contacts and manual entries; triggers rescheduling
+├─ BirthdayEntry.swift            # Unified birthday model + de-duplication
+├─ BirthdayMath.swift             # Next occurrence, days until, age, Feb 29 handling (pure, tested)
+├─ NotificationScheduler.swift    # Reminder planning (pure, tested) + UNUserNotificationCenter
+├─ ContentView.swift              # Upcoming tab: hero card, sections, rows
+├─ SearchView.swift               # Search tab
+├─ BirthdayDetailView.swift       # Person detail: Message / Call / Edit
+├─ SettingsView.swift             # Reminder time, heads-up, on/off, test notification
+├─ BirthdaysCalendarScreen.swift  # Native SwiftUI month calendar
+├─ AddBirthdaySheet.swift, NewContactView.swift, ContactBirthdayEditorView.swift,
+│  EditManualBirthdayView.swift, AddManualBirthdayView.swift
+├─ ContactsProvider.swift         # Contacts read/write
+├─ ManualStore.swift              # In-app entries (UserDefaults, on device)
+├─ NotesStore.swift               # Per-person notes / gift ideas (UserDefaults, on device)
+└─ PrivacyInfo.xcprivacy          # Privacy manifest: no tracking, no data collected
+Config/Birthday-Info.plist        # Background refresh + export-compliance keys
+BirthdayTests/                    # Swift Testing unit tests
 ```
 
-## How it works
-- **ContactsProvider** fetches `CNContact`s with: given name, family name, and birthday.
-- **ContentView**:
-  - Calls `requestAccess()` then `fetchBirthdays()` on launch/refresh.
-  - Computes the **next upcoming date** for each contact (this year or next).
-  - Sorts by that date and renders a list with a **countdown** label.
-
-_No SwiftData/CoreData; keeping the base simple and stable._
-
-## Roadmap
-- 🔔 Local notifications (daily reminder; “today’s birthdays”)
-- ➕ Manual entries (for people not in Contacts)
-- ✍️ AI birthday message generator + one‑tap send via Messages
-- 🧩 Lock Screen/Home widgets
-- ☁️ Optional iCloud sync (if we add manual entries)
-- 🌐 Localization (EN/ES first)
-- 📤 Export .ics Birthday calendar
+## Tests
+```bash
+xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BirthdayTests
+```
+They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, and list sections.
 
 ## Privacy
-- All data is read from the local Contacts database.
-- No network calls.
-- No analytics or third‑party SDKs.
+- Birthdays are read from the local Contacts database; in-app entries, notes and settings live in UserDefaults on the device (deleting the app deletes them).
+- No network calls, no analytics, no tracking. The privacy manifest declares no collected data.
+
+## Roadmap
+- 🧩 Lock Screen / Home Screen widget with the next birthdays
+- 🌐 English / Spanish localization
+- ✍️ "AI birthday text" button
 
 ## Troubleshooting
-- **Empty list on Simulator**: the Simulator rarely has contacts. Test on a real device.
-- **Didn’t see the permission prompt**: Settings → *Privacy & Security ▸ Contacts* → enable for “Birthday”.
-- **List still empty**: ensure contacts actually have **Birthday** fields set.
-
----
-
-## .gitignore (suggested)
-```
-# macOS
-.DS_Store
-
-# Xcode
-build/
-DerivedData/
-*.xcuserstate
-*.xccheckout
-*.xcscmblueprint
-*.xcworkspace/xcuserdata/
-*.xcodeproj/project.xcworkspace/xcuserdata/
-xcuserdata/
-
-# SwiftPM
-.swiftpm/
-.build/
-
-# Logs & symbols
-*.log
-*.dSYM
-```
-
-## Git Setup & Push
-
-### Initialize (if not already)
-```bash
-git init
-git branch -m main
-```
-
-### Add and commit
-```bash
-git add .
-git commit -m "feat: MVP – contacts birthdays list with countdown"
-```
-
-### Add the GitHub remote (pick one)
-**SSH (recommended)**
-```bash
-git remote add origin git@github.com:SergArcila/Birthday.git
-```
-
-**HTTPS**
-```bash
-git remote add origin https://github.com/SergArcila/Birthday.git
-```
-
-### Push
-```bash
-git push -u origin main
-```
-
-### Optional: tag this baseline
-```bash
-git tag -a v0.1.0 -m "MVP baseline"
-git push origin v0.1.0
-```
+- **Empty list in the Simulator**: the Simulator ships with a few sample contacts; for real data run on your iPhone.
+- **No reminders**: check *Settings → Notifications → Birthday* on the iPhone, then use **Send test notification** in the app.
+- **Missed the Contacts prompt**: *Settings → Privacy & Security → Contacts → Birthday*.
 
 ## License
-MIT – do whatever you want, just don’t hold me liable.
+MIT. Do whatever you want, just don't hold me liable.
