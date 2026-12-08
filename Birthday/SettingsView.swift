@@ -169,7 +169,7 @@ struct SettingsView: View {
     }
 
     private func prepareExport() {
-        let backup = BirthdayBackup.make(manual: ManualStore.load(), entries: store.entries,
+        let backup = BirthdayBackup.make(manual: ManualStore.load(), entries: store.allEntries,
                                          notes: store.notes, gifts: store.allGifts)
         do {
             exportDocument = BackupDocument(data: try backup.encoded())
@@ -187,7 +187,7 @@ struct SettingsView: View {
             backupMessage = String(localized: "That file isn’t a Birthday backup.")
             return
         }
-        let merged = backup.merge(intoManual: ManualStore.load(), entries: store.entries,
+        let merged = backup.merge(intoManual: ManualStore.load(), entries: store.allEntries,
                                   notes: store.notes, gifts: store.allGifts)
         if merged.addedBirthdays > 0 { ManualStore.save(merged.manual) }
         if merged.importedGifts > 0 { store.replaceGifts(merged.gifts) }

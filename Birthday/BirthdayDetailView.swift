@@ -17,7 +17,7 @@ struct BirthdayDetailView: View {
     @FocusState private var noteFocused: Bool
 
     var body: some View {
-        if let entry = store.entries.first(where: { $0.id == entryID }) {
+        if let entry = store.allEntries.first(where: { $0.id == entryID }) {
             content(entry)
         } else {
             ContentUnavailableView("Birthday removed", systemImage: "person.crop.circle.badge.xmark")
@@ -56,7 +56,13 @@ struct BirthdayDetailView: View {
                 }
             }
 
+            if entry.kind == .birthday {
+                BirthdayInsightsRow(entry: entry)
+            }
+
             remindersSection(entry)
+
+            hideSection(entry)
 
             Section {
                 LabeledContent(entry.occasion, value: birthdayText(entry))
@@ -131,6 +137,22 @@ struct BirthdayDetailView: View {
             if purchases.isPro {
                 Text("Only for \(entry.shortName). Everyone else uses the heads-up in Settings.")
             }
+        }
+    }
+
+    private func hideSection(_ entry: BirthdayEntry) -> some View {
+        let hidden = store.isHidden(entry)
+        return Section {
+            Button {
+                Task { await store.setHidden(!hidden, for: entry) }
+            } label: {
+                Label(hidden ? "Unhide \(entry.shortName)" : "Hide \(entry.shortName)",
+                      systemImage: hidden ? "eye" : "eye.slash")
+            }
+        } footer: {
+            Text(hidden
+                 ? "Hidden: no reminders, and not shown in Upcoming, Calendar or the widget."
+                 : "Hide someone to stop their reminders and keep them out of Upcoming, Calendar and the widget.")
         }
     }
 

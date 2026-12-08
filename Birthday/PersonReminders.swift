@@ -37,5 +37,6 @@ enum PersonData {
         NotesStore.remove(entryID: entryID)
         PersonReminders.remove(entryID: entryID)
         GiftStore.remove(entryID: entryID)
+        HiddenPeople.remove(entryID: entryID)
     }
 }

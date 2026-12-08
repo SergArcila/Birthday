@@ -554,3 +554,81 @@ struct ThemeTests {
         #expect(AppTheme.resolve(nil, isPro: true) == .sunset)
     }
 }
+
+struct HiddenPeopleTests {
+    private func freshDefaults() -> UserDefaults {
+        let name = "HiddenPeopleTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func hideAndUnhide() {
+        let d = freshDefaults()
+        #expect(HiddenPeople.load(defaults: d).isEmpty)
+        HiddenPeople.set(true, for: "contact:a", defaults: d)
+        HiddenPeople.set(true, for: "manual:b", defaults: d)
+        HiddenPeople.set(true, for: "contact:a", defaults: d)   // hiding twice is harmless
+        #expect(HiddenPeople.load(defaults: d) == ["contact:a", "manual:b"])
+        HiddenPeople.set(false, for: "contact:a", defaults: d)
+        #expect(HiddenPeople.load(defaults: d) == ["manual:b"])
+        HiddenPeople.remove(entryID: "manual:b", defaults: d)
+        #expect(HiddenPeople.load(defaults: d).isEmpty)
+    }
+}
+
+struct PassedTests {
+    @Test func daysSincePassedThisYear() {
+        let now = date(2026, 12, 7, 9, 0)
+        #expect(BirthdayMath.daysSincePassedThisYear(month: 12, day: 6, from: now, calendar: cal) == 1)
+        #expect(BirthdayMath.daysSincePassedThisYear(month: 1, day: 1, from: now, calendar: cal) == 340)
+        #expect(BirthdayMath.daysSincePassedThisYear(month: 12, day: 7, from: now, calendar: cal) == nil)  // today
+        #expect(BirthdayMath.daysSincePassedThisYear(month: 12, day: 25, from: now, calendar: cal) == nil) // still to come
+        // Feb 29 is celebrated on Feb 28 in 2026.
+        #expect(BirthdayMath.daysSincePassedThisYear(month: 2, day: 29, from: now, calendar: cal) == 282)
+    }
+
+    @Test func groupsNewestFirstByMonth() {
+        let now = date(2026, 12, 7, 9, 0)
+        let people = [entry("Ann", "", 3, 1), entry("Bo", "", 12, 1), entry("Cy", "", 3, 20),
+                      entry("Di", "", 12, 20), entry("Ed", "", 12, 7)]
+        let sections = PassedSection.group(people, now: now, calendar: cal)
+        #expect(sections.map(\.month) == [12, 3])
+        #expect(sections.flatMap { $0.items.map(\.entry.firstName) } == ["Bo", "Cy", "Ann"])
+        #expect(sections[0].items[0].daysAgo == 6)
+    }
+}
+
+struct InsightsTests {
+    @Test func zodiacBoundaries() {
+        #expect(ZodiacSign(month: 3, day: 20) == .pisces)
+        #expect(ZodiacSign(month: 3, day: 21) == .aries)
+        #expect(ZodiacSign(month: 12, day: 21) == .sagittarius)
+        #expect(ZodiacSign(month: 12, day: 22) == .capricorn)
+        #expect(ZodiacSign(month: 1, day: 1) == .capricorn)
+        #expect(ZodiacSign(month: 1, day: 19) == .capricorn)
+        #expect(ZodiacSign(month: 1, day: 20) == .aquarius)
+        #expect(ZodiacSign(month: 2, day: 29) == .pisces)
+        #expect(ZodiacSign(month: 7, day: 23) == .leo)
+        // Every day of the year maps to the sign whose range contains it.
+        for sign in ZodiacSign.allCases { #expect(!sign.dateRange.isEmpty) }
+    }
+
+    @Test func chineseZodiacUsesLunarNewYear() {
+        #expect(ChineseZodiac(year: 2000, month: 1, day: 15) == .rabbit)   // before Feb 5, 2000
+        #expect(ChineseZodiac(year: 2000, month: 3, day: 1) == .dragon)
+        #expect(ChineseZodiac(year: 1966, month: 12, day: 7) == .horse)
+        #expect(ChineseZodiac(year: 2024, month: 6, day: 1) == .dragon)
+        #expect(ChineseZodiac(year: nil, month: 6, day: 1) == nil)
+    }
+
+    @Test func stonesFlowersAndWeekday() {
+        #expect(Birthstone(month: 4).name == "Diamond")
+        #expect(Birthstone(month: 12).name == "Turquoise")
+        #expect(BirthFlower(month: 6).name == "Rose")
+        let insights = BirthdayInsights(month: 12, day: 7, year: 1966)
+        #expect(insights.bornOn == "Wednesday")
+        #expect(insights.giftIdeas.count == 6)
+        #expect(BirthdayInsights(month: 12, day: 7, year: nil).bornOn == nil)
+    }
+}

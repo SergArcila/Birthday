@@ -25,6 +25,7 @@ final class AppRouter {
     /// Path value for the Missing Birthdays screen (can't collide with entry ids, which start
     /// with "contact:" or "manual:").
     static let missingBirthdaysRoute = "route:missing-birthdays"
+    static let hiddenRoute = "route:hidden"
 
     func open(_ link: DeepLink) {
         tab = .upcoming
@@ -40,13 +41,14 @@ final class AppRouter {
     }
 
     #if DEBUG
-    /// Screenshot runs: `-DemoScreen upcoming|person|calendar|settings|missing|search`
+    /// Screenshot runs: `-DemoScreen upcoming|person|calendar|settings|missing|hidden|search`
     /// opens that screen at launch (with `-DemoData YES`).
     func openDemoScreen() {
         guard DemoData.isEnabled, let screen = UserDefaults.standard.string(forKey: "DemoScreen") else { return }
         switch screen {
         case "person": tab = .upcoming; upcomingPath = [DemoData.featuredID]
         case "missing": tab = .upcoming; upcomingPath = [Self.missingBirthdaysRoute]
+        case "hidden": tab = .upcoming; upcomingPath = [Self.hiddenRoute]
         case "calendar": tab = .calendar
         case "settings": tab = .settings
         case "search": tab = .search

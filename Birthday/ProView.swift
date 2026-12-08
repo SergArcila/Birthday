@@ -28,6 +28,8 @@ struct ProFeature: Identifiable {
                    detail: "Ideas, bought and given, year after year."),
         ProFeature(id: "dates", icon: "heart.fill", title: "Anniversaries & more",
                    detail: "Track anniversaries and other yearly dates."),
+        ProFeature(id: "zodiac", icon: "sparkles", title: "Zodiac & birthstone",
+                   detail: "Their sign, personality, birthstone and gift ideas that fit them."),
     ]
 }
 

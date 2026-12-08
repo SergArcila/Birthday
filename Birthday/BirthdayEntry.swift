@@ -145,6 +145,23 @@ extension BirthdayEntry {
         BirthdayMath.daysUntilNext(month: month, day: day, from: now, calendar: calendar)
     }
 
+    /// Days since this year's celebration, if it already passed this year.
+    func daysSincePassed(from now: Date, calendar: Calendar = .current) -> Int? {
+        BirthdayMath.daysSincePassedThisYear(month: month, day: day, from: now, calendar: calendar)
+    }
+
+    /// This year's celebration day (start of day).
+    func occurrenceThisYear(from now: Date, calendar: Calendar = .current) -> Date? {
+        BirthdayMath.occurrence(month: month, day: day, inYear: calendar.component(.year, from: now), calendar: calendar)
+    }
+
+    /// The age they turned (or turn) this calendar year, if the birth year is known.
+    func ageThisYear(from now: Date, calendar: Calendar = .current) -> Int? {
+        guard let year else { return nil }
+        let age = calendar.component(.year, from: now) - year
+        return age > 0 ? age : nil
+    }
+
     func ageTurning(from now: Date, calendar: Calendar = .current) -> Int? {
         BirthdayMath.ageTurning(birthYear: year, month: month, day: day, from: now, calendar: calendar)
     }
