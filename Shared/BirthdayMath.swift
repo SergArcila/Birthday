@@ -48,6 +48,16 @@ enum BirthdayMath {
         return max(calendar.dateComponents([.day], from: today, to: next).day ?? 0, 0)
     }
 
+    /// How many days ago this year's celebration was, if it already passed this calendar year
+    /// (today doesn't count as passed). `nil` when it's today or still to come.
+    static func daysSincePassedThisYear(month: Int, day: Int, from now: Date, calendar: Calendar) -> Int? {
+        let today = calendar.startOfDay(for: now)
+        let year = calendar.component(.year, from: today)
+        guard let occ = occurrence(month: month, day: day, inYear: year, calendar: calendar), occ < today
+        else { return nil }
+        return calendar.dateComponents([.day], from: occ, to: today).day
+    }
+
     /// The age someone turns on their next birthday, if the birth year is known.
     static func ageTurning(birthYear: Int?, month: Int, day: Int, from now: Date, calendar: Calendar) -> Int? {
         guard let birthYear = sanitizedYear(birthYear),

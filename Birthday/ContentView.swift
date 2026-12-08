@@ -16,6 +16,9 @@ struct ContentView: View {
     @State private var showAddSheet = false
     @State private var editingManual: ManualBirthday?
     @State private var editingContact: ContactID?
+    @State private var mode: Mode = .upcoming
+
+    enum Mode: Hashable { case upcoming, passed }
 
     var body: some View {
         @Bindable var router = router
@@ -25,6 +28,77 @@ struct ContentView: View {
                     contactsDeniedCard
                 }
 
+                if store.hasLoaded, !store.entries.isEmpty {
+                    Picker("Show", selection: $mode) {
+                        Text("Upcoming").tag(Mode.upcoming)
+                        Text("Passed").tag(Mode.passed)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+
+                if mode == .passed {
+                    passedSections
+                } else {
+                    upcomingSections
+                }
+            }
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(.compact)
+            .overlay { emptyState }
+            .navigationTitle("Birthdays")
+            .navigationSubtitle(subtitle)
+            .navigationDestination(for: String.self) { id in
+                switch id {
+                case AppRouter.missingBirthdaysRoute: MissingBirthdaysView()
+                case AppRouter.hiddenRoute: HiddenPeopleView()
+                default: BirthdayDetailView(entryID: id)
+                }
+            }
+            .refreshable { await store.reload() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showAddSheet = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Add birthday")
+                }
+            }
+        }
+        .sheet(isPresented: $showAddSheet, onDismiss: reload) { AddBirthdaySheet() }
+        .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
+        .sheet(item: $editingContact, onDismiss: reload) { ContactBirthdayEditorView(contactId: $0.id) }
+    }
+
+    // MARK: - Passed
+
+    private var passedGroups: [PassedSection] { PassedSection.group(store.entries, now: store.now) }
+
+    @ViewBuilder
+    private var passedSections: some View {
+        ForEach(passedGroups) { section in
+            Section {
+                ForEach(section.items) { item in
+                    NavigationLink(value: item.entry.id) {
+                        PassedRow(entry: item.entry, daysAgo: item.daysAgo, now: store.now)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        trailingActions(for: item.entry)
+                    }
+                }
+            } header: {
+                Text(section.title)
+                    .font(.title3.bold())
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    // MARK: - Upcoming
+
+    @ViewBuilder
+    private var upcomingSections: some View {
                 if let hero = heroGroup {
                     HeroCard(entries: hero.entries, days: hero.days, now: store.now)
                         .overlay {
@@ -71,30 +145,6 @@ struct ContentView: View {
                         }
                     }
                 }
-            }
-            .listStyle(.insetGrouped)
-            .listSectionSpacing(.compact)
-            .overlay { emptyState }
-            .navigationTitle("Birthdays")
-            .navigationSubtitle(subtitle)
-            .navigationDestination(for: String.self) { id in
-                switch id {
-                case AppRouter.missingBirthdaysRoute: MissingBirthdaysView()
-                case AppRouter.hiddenRoute: HiddenPeopleView()
-                default: BirthdayDetailView(entryID: id)
-                }
-            }
-            .refreshable { await store.reload() }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showAddSheet = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Add birthday")
-                }
-            }
-        }
-        .sheet(isPresented: $showAddSheet, onDismiss: reload) { AddBirthdaySheet() }
-        .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
-        .sheet(item: $editingContact, onDismiss: reload) { ContactBirthdayEditorView(contactId: $0.id) }
     }
 
     // MARK: - Pieces
@@ -142,6 +192,10 @@ struct ContentView: View {
 
     private var subtitle: String {
         guard store.hasLoaded, !store.entries.isEmpty else { return "" }
+        if mode == .passed {
+            let n = passedGroups.reduce(0) { $0 + $1.items.count }
+            return String(localized: "\(n) so far this year")
+        }
         let soon = store.entries.filter { $0.daysUntilNext(from: store.now) <= 30 }.count
         return soon == 0
             ? String(localized: "\(store.entries.count) people")
@@ -161,6 +215,9 @@ struct ContentView: View {
                 Button("Add Birthday") { showAddSheet = true }
                     .buttonStyle(.glassProminent)
             }
+        } else if mode == .passed, passedGroups.isEmpty {
+            ContentUnavailableView("None yet this year", systemImage: "calendar.badge.checkmark",
+                                   description: Text("Birthdays that already happened this year show up here."))
         }
     }
 

@@ -9,6 +9,7 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 👆 **Tap a reminder** to open that person; single-person reminders get a **Message** button
 - 🧩 **Widgets**: Home Screen (small, medium, large) and Lock Screen (circular, rectangular, inline); tap a person to open them
 - ❓ **Missing birthdays**: contacts without a birthday, to fill in quickly
+- ⏪ **Passed**: switch the Birthdays list to see whose birthday already happened this year and how many days ago
 - 🙈 **Hide people**: swipe to hide someone you don’t want reminders for; unhide them from **Hidden**
 - 💾 **Backup**: export / import your in-app birthdays and notes as a JSON file you keep
 - 🌐 **English and Spanish**
@@ -27,6 +28,7 @@ A dead-simple SwiftUI app so you never forget a birthday. It reads birthdays fro
 - 💬 Message templates with `{name}` / `{age}`, used by the Message button and the reminder's Message action
 - 🎁 Gift tracker: idea → bought → given, prices, "spent this year", included in backups
 - 💍 Anniversaries and other yearly dates for "In App Only" entries
+- ✨ Zodiac & birthstone: sign, personality, element, gift ideas that fit (add them to the gift tracker in one tap), birthstone, birth flower, Chinese zodiac and the weekday they were born
 - ☕️ Tip jar with three consumable tips; Restore Purchases in Settings
 
 Purchases use StoreKit 2 only (no receipt server). Testing:
@@ -101,7 +103,7 @@ docs/                             # Support page and privacy policy (for GitHub 
 xcodebuild test -project Birthday.xcodeproj -scheme Birthday \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:BirthdayTests
 ```
-They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, list sections, gift notes in reminders, deep links, the widget snapshot, backup merge, the App Group migration, and Birthday Pro: per-person reminders, message templates, SMS escaping, anniversaries, the gift tracker, and theme gating. Purchases themselves are tested by hand from Xcode with the StoreKit configuration.
+They cover next occurrence, year wrap, leap years, DST, ages, de-duplication, notification grouping, the rolling-window limit, list sections, gift notes in reminders, deep links, the widget snapshot, backup merge, the App Group migration, and Birthday Pro: per-person reminders, message templates, SMS escaping, anniversaries, the gift tracker, theme gating, zodiac/Chinese zodiac/birthstones; plus hidden people and the Passed list. Purchases themselves are tested by hand from Xcode with the StoreKit configuration.
 
 ## App Store
 Everything for the submission is in [`AppStore/Listing.md`](AppStore/Listing.md). Screenshots with sample people (never your contacts):

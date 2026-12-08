@@ -61,6 +61,7 @@ BIRTHDAY PRO (one-time purchase, no subscription)
 • Message templates: send your wishes in one tap
 • Gift tracker: ideas, bought and given, year after year
 • Anniversaries and other yearly dates
+• Zodiac sign, personality, birthstone and gift ideas that fit them
 
 PRIVATE BY DESIGN
 • No account, no ads, no analytics, no tracking
@@ -155,7 +156,7 @@ Create each one under your app → **Monetization → In-App Purchases** with ex
 | `SergioArcila.Birthday.tip.large` | Consumable | Tip – Birthday Cake | Birthday Cake 🎂 | $4.99 |
 
 Descriptions:
-- Pro: "Themes, app icons, gift tracker, message templates, per-person reminders and anniversaries."
+- Pro: "Themes, app icons, gift tracker, message templates, per-person reminders, anniversaries and zodiac."
 - Tips: "A tip to support the developer. Unlocks nothing."
 
 Turn on **Family Sharing** for Birthday Pro. Each IAP needs a review screenshot: use the Birthday Pro screen (Settings → Birthday Pro) and the Tip Jar (bottom of Settings). Submit the IAPs **together with the app version** the first time (check them under "In-App Purchases and Subscriptions" on the version page).
@@ -167,7 +168,7 @@ Turn on **Family Sharing** for Birthday Pro. Each IAP needs a review screenshot:
 
   > Birthday lists upcoming birthdays from the user's Contacts and schedules local reminders. All data stays on the device and there is no account. The only network use is StoreKit, for the optional In-App Purchases.
   >
-  > Birthday Pro (non-consumable, one-time) unlocks themes, app icons, per-person reminders, message templates, a gift tracker and anniversaries. Open it from Settings → Birthday Pro; "Restore Purchases" is on that screen and in Settings. The Tip Jar at the bottom of Settings offers optional consumable tips that unlock nothing.
+  > Birthday Pro (non-consumable, one-time) unlocks themes, app icons, per-person reminders, message templates, a gift tracker, anniversaries and a zodiac & birthstone page on each person. Open it from Settings → Birthday Pro; "Restore Purchases" is on that screen and in Settings. The Tip Jar at the bottom of Settings offers optional consumable tips that unlock nothing.
   >
   > To try it: allow Contacts access (the simulator/test device's sample contacts work), or tap + → "In App Only" to add a birthday without Contacts. Settings → "Send test notification" shows a reminder after about 5 seconds. Widgets: touch and hold the Home Screen → Edit → Add Widget → Birthday.
   >

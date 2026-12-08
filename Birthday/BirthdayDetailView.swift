@@ -56,6 +56,10 @@ struct BirthdayDetailView: View {
                 }
             }
 
+            if entry.kind == .birthday {
+                BirthdayInsightsRow(entry: entry)
+            }
+
             remindersSection(entry)
 
             hideSection(entry)

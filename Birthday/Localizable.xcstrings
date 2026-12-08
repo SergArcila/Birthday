@@ -307,6 +307,16 @@
         }
       }
     },
+    "%lld so far this year" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld en lo que va del año"
+          }
+        }
+      }
+    },
     "%lld upcoming reminders scheduled." : {
       "localizations" : {
         "es" : {
@@ -407,6 +417,356 @@
         }
       }
     },
+    "A beautiful perfume" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un perfume bonito"
+          }
+        }
+      }
+    },
+    "A bold red accessory" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un accesorio rojo llamativo"
+          }
+        }
+      }
+    },
+    "A book or an audiobook subscription" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un libro o una suscripción de audiolibros"
+          }
+        }
+      }
+    },
+    "A bouquet with their birth flower (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ramo con su flor de nacimiento (%@)"
+          }
+        }
+      }
+    },
+    "A business or biography book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un libro de negocios o una biografía"
+          }
+        }
+      }
+    },
+    "A class to learn something new" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una clase para aprender algo nuevo"
+          }
+        }
+      }
+    },
+    "A classic leather item" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un artículo clásico de piel"
+          }
+        }
+      }
+    },
+    "A competitive board game" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un juego de mesa competitivo"
+          }
+        }
+      }
+    },
+    "A cooking class" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una clase de cocina"
+          }
+        }
+      }
+    },
+    "A cozy blanket or soft robe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cobija calientita o una bata suave"
+          }
+        }
+      }
+    },
+    "A day at the beach or aquarium" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día en la playa o en el acuario"
+          }
+        }
+      }
+    },
+    "A desk upgrade" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo para mejorar su escritorio"
+          }
+        }
+      }
+    },
+    "A dinner at a great restaurant" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cena en un gran restaurante"
+          }
+        }
+      }
+    },
+    "A donation to a cause they love" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un donativo a una causa que le importe"
+          }
+        }
+      }
+    },
+    "A framed family photo or photo book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una foto familiar enmarcada o un álbum de fotos"
+          }
+        }
+      }
+    },
+    "A fun gadget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un gadget divertido"
+          }
+        }
+      }
+    },
+    "A handwritten letter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una carta escrita a mano"
+          }
+        }
+      }
+    },
+    "A journal and nice pens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un diario y unas buenas plumas"
+          }
+        }
+      }
+    },
+    "A music gift or vinyl record" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un regalo musical o un disco de vinilo"
+          }
+        }
+      }
+    },
+    "A mystery novel or true crime book" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una novela de misterio o un libro de crímenes reales"
+          }
+        }
+      }
+    },
+    "A party in their honor" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una fiesta en su honor"
+          }
+        }
+      }
+    },
+    "A personalized gift with their name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un regalo personalizado con su nombre"
+          }
+        }
+      }
+    },
+    "A plant for their home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una planta para su casa"
+          }
+        }
+      }
+    },
+    "A quality planner or organizer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una buena agenda u organizador"
+          }
+        }
+      }
+    },
+    "A quality watch or wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un buen reloj o cartera"
+          }
+        }
+      }
+    },
+    "A scented candle for home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vela aromática para la casa"
+          }
+        }
+      }
+    },
+    "A science or space experience" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una experiencia de ciencia o del espacio"
+          }
+        }
+      }
+    },
+    "A spa day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día de spa"
+          }
+        }
+      }
+    },
+    "A statement piece of jewelry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una joya llamativa"
+          }
+        }
+      }
+    },
+    "A stylish home decor piece" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pieza de decoración con estilo"
+          }
+        }
+      }
+    },
+    "A trip or a weekend getaway" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un viaje o una escapada de fin de semana"
+          }
+        }
+      }
+    },
+    "A useful, well-made tool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una herramienta útil y bien hecha"
+          }
+        }
+      }
+    },
+    "A world map to scratch off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mapa del mundo para rascar"
+          }
+        }
+      }
+    },
+    "Adaptable" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptabilidad"
+          }
+        }
+      }
+    },
+    "Add %@’s birth year to see their Chinese zodiac and the day they were born. Just for fun." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega el año de nacimiento de %@ para ver su horóscopo chino y el día en que nació. Solo por diversión."
+          }
+        }
+      }
+    },
     "Add a gift idea" : {
       "localizations" : {
         "es" : {
@@ -497,12 +857,52 @@
         }
       }
     },
+    "Add to gift list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar a la lista de regalos"
+          }
+        }
+      }
+    },
     "Added in app" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadido en la app"
+          }
+        }
+      }
+    },
+    "Adventurous" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aventura"
+          }
+        }
+      }
+    },
+    "Adventurous and optimistic, Sagittarius loves travel, freedom and big ideas. Honest, funny and always exploring." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aventurero y optimista, Sagitario ama viajar, la libertad y las grandes ideas. Honesto, divertido y siempre explorando."
+          }
+        }
+      }
+    },
+    "Air" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aire"
           }
         }
       }
@@ -537,12 +937,72 @@
         }
       }
     },
+    "Ambitious" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambición"
+          }
+        }
+      }
+    },
+    "Ambitious and disciplined, Capricorn plays the long game. Responsible, wise and secretly very funny." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambicioso y disciplinado, Capricornio piensa a largo plazo. Responsable, sabio y, en secreto, muy divertido."
+          }
+        }
+      }
+    },
+    "Amethyst" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amatista"
+          }
+        }
+      }
+    },
+    "An adventure experience, like go-karting or climbing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una experiencia de aventura, como go-karts o escalada"
+          }
+        }
+      }
+    },
     "An earlier heads-up for the people who matter most." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un aviso anticipado para las personas que más te importan."
+          }
+        }
+      }
+    },
+    "An escape room experience" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un escape room"
+          }
+        }
+      }
+    },
+    "An open heart" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un corazón abierto"
           }
         }
       }
@@ -597,6 +1057,76 @@
         }
       }
     },
+    "Aquamarine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguamarina"
+          }
+        }
+      }
+    },
+    "Aquarius" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acuario"
+          }
+        }
+      }
+    },
+    "Aries" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aries"
+          }
+        }
+      }
+    },
+    "Art or a museum membership" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arte o una membresía de museo"
+          }
+        }
+      }
+    },
+    "Art supplies or a painting class" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material de arte o una clase de pintura"
+          }
+        }
+      }
+    },
+    "Artistic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arte"
+          }
+        }
+      }
+    },
+    "Aster" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áster"
+          }
+        }
+      }
+    },
     "Backup" : {
       "localizations" : {
         "es" : {
@@ -627,12 +1157,32 @@
         }
       }
     },
+    "Bath salts and a cozy night in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sales de baño y una noche tranquila en casa"
+          }
+        }
+      }
+    },
     "Berry" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frutos rojos"
+          }
+        }
+      }
+    },
+    "Birth flower" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flor de nacimiento"
           }
         }
       }
@@ -737,12 +1287,32 @@
         }
       }
     },
+    "Birthdays that already happened this year show up here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí aparecen los cumpleaños que ya pasaron este año."
+          }
+        }
+      }
+    },
     "Birthdays you add here are saved to the contact in Contacts." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los cumpleaños que añadas aquí se guardan en el contacto en Contactos."
+          }
+        }
+      }
+    },
+    "Birthstone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piedra de nacimiento"
           }
         }
       }
@@ -757,12 +1327,52 @@
         }
       }
     },
+    "Bold" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audacia"
+          }
+        }
+      }
+    },
+    "Born on a" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nació un"
+          }
+        }
+      }
+    },
     "Bought" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprado"
+          }
+        }
+      }
+    },
+    "Brave" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valentía"
+          }
+        }
+      }
+    },
+    "Brave, confident and adventurous" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valiente, seguro y aventurero"
           }
         }
       }
@@ -797,12 +1407,62 @@
         }
       }
     },
+    "Cancer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cáncer"
+          }
+        }
+      }
+    },
     "Candle" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vela"
+          }
+        }
+      }
+    },
+    "Capricorn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capricornio"
+          }
+        }
+      }
+    },
+    "Caring" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cariño"
+          }
+        }
+      }
+    },
+    "Caring and protective, Cancer puts family and home first. Deeply loyal, intuitive and sentimental." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cariñoso y protector, Cáncer pone a la familia y el hogar primero. Muy leal, intuitivo y sentimental."
+          }
+        }
+      }
+    },
+    "Carnation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavel"
           }
         }
       }
@@ -817,12 +1477,72 @@
         }
       }
     },
+    "Charming" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encanto"
+          }
+        }
+      }
+    },
+    "Charming and fair-minded, Libra seeks balance, harmony and beauty. A natural diplomat who loves good company." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encantador y justo, Libra busca equilibrio, armonía y belleza. Un diplomático nato que disfruta la buena compañía."
+          }
+        }
+      }
+    },
+    "Chinese zodiac" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horóscopo chino"
+          }
+        }
+      }
+    },
+    "Chrysanthemum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crisantemo"
+          }
+        }
+      }
+    },
     "Citrus" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cítrico"
+          }
+        }
+      }
+    },
+    "Clear and brilliant. Stands for strength and everlasting love." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transparente y brillante. Simboliza la fuerza y el amor eterno."
+          }
+        }
+      }
+    },
+    "Clever, resourceful and quick" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo, ingenioso y rápido"
           }
         }
       }
@@ -843,6 +1563,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temas de color para la app y tus widgets."
+          }
+        }
+      }
+    },
+    "Compassionate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compasión"
+          }
+        }
+      }
+    },
+    "Competitive" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Competitividad"
+          }
+        }
+      }
+    },
+    "Concert or comedy show tickets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boletos para un concierto o un show de comedia"
+          }
+        }
+      }
+    },
+    "Confident" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguridad"
+          }
+        }
+      }
+    },
+    "Confident, honest and hardworking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguro, honesto y trabajador"
           }
         }
       }
@@ -917,12 +1687,82 @@
         }
       }
     },
+    "Creamy white. Stands for purity, wisdom and loyalty." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blanco cremoso. Simboliza la pureza, la sabiduría y la lealtad."
+          }
+        }
+      }
+    },
     "Creates a new contact in your iPhone’s Contacts." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crea un contacto nuevo en los Contactos de tu iPhone."
+          }
+        }
+      }
+    },
+    "Creative" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatividad"
+          }
+        }
+      }
+    },
+    "Creative, gentle and caring" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creativo, tierno y atento"
+          }
+        }
+      }
+    },
+    "Curious" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curiosidad"
+          }
+        }
+      }
+    },
+    "Curious and quick-witted, Gemini loves conversation, new ideas and variety. Social, playful and endlessly interested." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curioso y de mente ágil, Géminis ama la conversación, las ideas nuevas y la variedad. Sociable, juguetón y siempre interesado."
+          }
+        }
+      }
+    },
+    "Daffodil" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narciso amarillo"
+          }
+        }
+      }
+    },
+    "Daisy" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margarita"
           }
         }
       }
@@ -957,6 +1797,16 @@
         }
       }
     },
+    "day ago" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día atrás"
+          }
+        }
+      }
+    },
     "day to go" : {
       "localizations" : {
         "es" : {
@@ -977,12 +1827,42 @@
         }
       }
     },
+    "days ago" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días atrás"
+          }
+        }
+      }
+    },
     "days to go" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "días"
+          }
+        }
+      }
+    },
+    "Deep blue. Stands for wisdom, truth and loyalty." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul profundo. Simboliza la sabiduría, la verdad y la lealtad."
+          }
+        }
+      }
+    },
+    "Deep red. Stands for friendship, trust and protection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rojo intenso. Simboliza la amistad, la confianza y la protección."
           }
         }
       }
@@ -1047,6 +1927,46 @@
         }
       }
     },
+    "Diamond" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diamante"
+          }
+        }
+      }
+    },
+    "Dinner for two" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cena para dos"
+          }
+        }
+      }
+    },
+    "Disciplined" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disciplina"
+          }
+        }
+      }
+    },
+    "Dog" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perro"
+          }
+        }
+      }
+    },
     "Don’t forget to send a message!" : {
       "localizations" : {
         "es" : {
@@ -1067,6 +1987,36 @@
         }
       }
     },
+    "Dragon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragón"
+          }
+        }
+      }
+    },
+    "Dreamy and compassionate, Pisces is creative, artistic and deeply empathetic. Gentle, imaginative and kind." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soñador y compasivo, Piscis es creativo, artístico y muy empático. Tierno, imaginativo y amable."
+          }
+        }
+      }
+    },
+    "Earth" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tierra"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "es" : {
@@ -1083,6 +2033,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar cumpleaños"
+          }
+        }
+      }
+    },
+    "Element" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elemento"
+          }
+        }
+      }
+    },
+    "Emerald" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esmeralda"
+          }
+        }
+      }
+    },
+    "Energetic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía"
+          }
+        }
+      }
+    },
+    "Every color at once. Stands for hope, creativity and inspiration." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los colores a la vez. Simboliza la esperanza, la creatividad y la inspiración."
           }
         }
       }
@@ -1117,12 +2107,32 @@
         }
       }
     },
+    "Fair" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Justicia"
+          }
+        }
+      }
+    },
     "Find someone in your Contacts to add or change their birthday." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca a alguien en tus Contactos para añadir o cambiar su cumpleaños."
+          }
+        }
+      }
+    },
+    "Fire" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuego"
           }
         }
       }
@@ -1147,6 +2157,106 @@
         }
       }
     },
+    "Free-spirited, energetic and warm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libre, enérgico y cálido"
+          }
+        }
+      }
+    },
+    "Friendly" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amabilidad"
+          }
+        }
+      }
+    },
+    "Friendship and joy" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amistad y alegría"
+          }
+        }
+      }
+    },
+    "Funny" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humor"
+          }
+        }
+      }
+    },
+    "Garnet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granate"
+          }
+        }
+      }
+    },
+    "Gemini" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Géminis"
+          }
+        }
+      }
+    },
+    "Generous" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generosidad"
+          }
+        }
+      }
+    },
+    "Generous, easygoing and kind" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generoso, tranquilo y amable"
+          }
+        }
+      }
+    },
+    "Gentle" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ternura"
+          }
+        }
+      }
+    },
+    "Gentle, kind and elegant" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tierno, amable y elegante"
+          }
+        }
+      }
+    },
     "Get an earlier heads-up for this person." : {
       "localizations" : {
         "es" : {
@@ -1163,6 +2273,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regalo"
+          }
+        }
+      }
+    },
+    "Gift ideas for a %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalos para %@"
           }
         }
       }
@@ -1217,6 +2337,66 @@
         }
       }
     },
+    "Gladiolus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gladiolo"
+          }
+        }
+      }
+    },
+    "Goat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabra"
+          }
+        }
+      }
+    },
+    "Golden orange. Stands for warmth, friendship and good fortune." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naranja dorado. Simboliza la calidez, la amistad y la buena suerte."
+          }
+        }
+      }
+    },
+    "Gourmet chocolates or wine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chocolates gourmet o vino"
+          }
+        }
+      }
+    },
+    "Green. Stands for growth, love and renewal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde. Simboliza el crecimiento, el amor y la renovación."
+          }
+        }
+      }
+    },
+    "Happiness and sweetness" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felicidad y dulzura"
+          }
+        }
+      }
+    },
     "Happy birthday, {name}! 🎂 Wishing you a wonderful year ahead." : {
       "localizations" : {
         "es" : {
@@ -1237,6 +2417,16 @@
         }
       }
     },
+    "Hardworking, dependable and calm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajador, confiable y tranquilo"
+          }
+        }
+      }
+    },
     "Has notes" : {
       "localizations" : {
         "es" : {
@@ -1253,6 +2443,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aviso previo"
+          }
+        }
+      }
+    },
+    "Helpful" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servicio"
           }
         }
       }
@@ -1317,12 +2517,52 @@
         }
       }
     },
+    "Honest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honestidad"
+          }
+        }
+      }
+    },
+    "Hope and good wishes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperanza y buenos deseos"
+          }
+        }
+      }
+    },
+    "Horse" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caballo"
+          }
+        }
+      }
+    },
     "Idea" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idea"
+          }
+        }
+      }
+    },
+    "Idealistic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idealismo"
           }
         }
       }
@@ -1409,12 +2649,92 @@
         }
       }
     },
+    "Independent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Independencia"
+          }
+        }
+      }
+    },
+    "Innocence and joy" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inocencia y alegría"
+          }
+        }
+      }
+    },
+    "Intense and passionate, Scorpio feels everything deeply. Loyal, magnetic and fiercely private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenso y apasionado, Escorpio lo siente todo profundamente. Leal, magnético y muy reservado."
+          }
+        }
+      }
+    },
+    "Intuitive" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intuición"
+          }
+        }
+      }
+    },
+    "Jewelry with their birthstone (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una joya con su piedra de nacimiento (%@)"
+          }
+        }
+      }
+    },
+    "Jupiter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Júpiter"
+          }
+        }
+      }
+    },
+    "Just for fun." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo por diversión."
+          }
+        }
+      }
+    },
     "Keep ideas, mark gifts as bought or given, and see what you gave last year." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda ideas, marca regalos como comprados o regalados y mira qué regalaste el año pasado."
+          }
+        }
+      }
+    },
+    "Larkspur" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espuela de caballero"
           }
         }
       }
@@ -1439,6 +2759,46 @@
         }
       }
     },
+    "Leo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leo"
+          }
+        }
+      }
+    },
+    "Libra" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libra"
+          }
+        }
+      }
+    },
+    "Lily of the valley" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lirio de los valles"
+          }
+        }
+      }
+    },
+    "Lime green. Stands for strength, good luck and happiness." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verde lima. Simboliza la fuerza, la buena suerte y la felicidad."
+          }
+        }
+      }
+    },
     "Loading…" : {
       "localizations" : {
         "es" : {
@@ -1449,12 +2809,92 @@
         }
       }
     },
+    "Love and admiration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amor y admiración"
+          }
+        }
+      }
+    },
+    "Love and beauty" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amor y belleza"
+          }
+        }
+      }
+    },
+    "Loyal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lealtad"
+          }
+        }
+      }
+    },
+    "Loyal, honest and protective" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leal, honesto y protector"
+          }
+        }
+      }
+    },
+    "Loyalty and modesty" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lealtad y modestia"
+          }
+        }
+      }
+    },
     "Make every birthday special" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz especial cada cumpleaños"
+          }
+        }
+      }
+    },
+    "Marigold" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cempasúchil"
+          }
+        }
+      }
+    },
+    "Mars" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marte"
+          }
+        }
+      }
+    },
+    "Mercury" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mercurio"
           }
         }
       }
@@ -1539,12 +2979,42 @@
         }
       }
     },
+    "Monkey" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mono"
+          }
+        }
+      }
+    },
     "Month" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mes"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        }
+      }
+    },
+    "Mysterious" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misterio"
           }
         }
       }
@@ -1575,6 +3045,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombres o notas"
+          }
+        }
+      }
+    },
+    "Narcissus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narciso"
+          }
+        }
+      }
+    },
+    "Neptune" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neptuno"
+          }
+        }
+      }
+    },
+    "New beginnings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevos comienzos"
           }
         }
       }
@@ -1679,6 +3179,16 @@
         }
       }
     },
+    "None yet this year" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno todavía este año"
+          }
+        }
+      }
+    },
     "Notes & Gift Ideas" : {
       "localizations" : {
         "es" : {
@@ -1729,6 +3239,16 @@
         }
       }
     },
+    "On gift list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la lista de regalos"
+          }
+        }
+      }
+    },
     "One reminder on each birthday morning, combining everyone celebrating that day." : {
       "localizations" : {
         "es" : {
@@ -1759,12 +3279,62 @@
         }
       }
     },
+    "Opal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ópalo"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "Optimistic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optimismo"
+          }
+        }
+      }
+    },
+    "Organized" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orden"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalidad"
+          }
+        }
+      }
+    },
+    "Original and independent, Aquarius thinks ahead of the crowd. Friendly, idealistic and one of a kind." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original e independiente, Acuario piensa adelantado a su tiempo. Amigable, idealista y único."
           }
         }
       }
@@ -1779,12 +3349,82 @@
         }
       }
     },
+    "Ox" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buey"
+          }
+        }
+      }
+    },
+    "Passed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasados"
+          }
+        }
+      }
+    },
+    "Passionate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasión"
+          }
+        }
+      }
+    },
+    "Patient" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paciencia"
+          }
+        }
+      }
+    },
+    "Pearl" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perla"
+          }
+        }
+      }
+    },
     "Per-person reminders" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avisos por persona"
+          }
+        }
+      }
+    },
+    "Peridot" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peridoto"
+          }
+        }
+      }
+    },
+    "Personality" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalidad"
           }
         }
       }
@@ -1819,12 +3459,62 @@
         }
       }
     },
+    "Pig" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerdo"
+          }
+        }
+      }
+    },
+    "Pisces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piscis"
+          }
+        }
+      }
+    },
     "Plan a message or a gift." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planea un mensaje o un regalo."
+          }
+        }
+      }
+    },
+    "Playful, smart and curious" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juguetón, listo y curioso"
+          }
+        }
+      }
+    },
+    "Pluto" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plutón"
+          }
+        }
+      }
+    },
+    "Practical" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentido práctico"
           }
         }
       }
@@ -1879,6 +3569,56 @@
         }
       }
     },
+    "Purple. Stands for peace, clarity and courage." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morado. Simboliza la paz, la claridad y el valor."
+          }
+        }
+      }
+    },
+    "Rabbit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conejo"
+          }
+        }
+      }
+    },
+    "Rat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rata"
+          }
+        }
+      }
+    },
+    "Red. Stands for passion, energy and love." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rojo. Simboliza la pasión, la energía y el amor."
+          }
+        }
+      }
+    },
+    "Reliable" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confiabilidad"
+          }
+        }
+      }
+    },
     "Reminder time" : {
       "localizations" : {
         "es" : {
@@ -1919,6 +3659,16 @@
         }
       }
     },
+    "Responsible" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responsabilidad"
+          }
+        }
+      }
+    },
     "Restore Default Templates" : {
       "localizations" : {
         "es" : {
@@ -1939,12 +3689,82 @@
         }
       }
     },
+    "Rooster" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gallo"
+          }
+        }
+      }
+    },
+    "Rose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa"
+          }
+        }
+      }
+    },
+    "Ruby" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubí"
+          }
+        }
+      }
+    },
+    "Ruling planet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planeta regente"
+          }
+        }
+      }
+    },
+    "Sagittarius" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagitario"
+          }
+        }
+      }
+    },
     "Same as Settings (%@)" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual que en Ajustes (%@)"
+          }
+        }
+      }
+    },
+    "Sapphire" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zafiro"
+          }
+        }
+      }
+    },
+    "Saturn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturno"
           }
         }
       }
@@ -1999,6 +3819,26 @@
         }
       }
     },
+    "Scorpio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escorpio"
+          }
+        }
+      }
+    },
+    "Sea blue. Stands for calm, courage and good health." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul mar. Simboliza la calma, el valor y la buena salud."
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "es" : {
@@ -2049,6 +3889,16 @@
         }
       }
     },
+    "Sensual" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensualidad"
+          }
+        }
+      }
+    },
     "Sent — it will appear in about 5 seconds." : {
       "localizations" : {
         "es" : {
@@ -2059,12 +3909,112 @@
         }
       }
     },
+    "Sentimental" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentimiento"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        }
+      }
+    },
+    "Skincare or wellness products" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Productos de cuidado de la piel o bienestar"
+          }
+        }
+      }
+    },
+    "Sky blue. Stands for good luck, success and protection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul cielo. Simboliza la buena suerte, el éxito y la protección."
+          }
+        }
+      }
+    },
+    "Snake" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serpiente"
+          }
+        }
+      }
+    },
+    "Social" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sociabilidad"
+          }
+        }
+      }
+    },
+    "Something for the kitchen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo para la cocina"
+          }
+        }
+      }
+    },
+    "Something gold or designer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo dorado o de diseñador"
+          }
+        }
+      }
+    },
+    "Something in black or deep red" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo en negro o rojo oscuro"
+          }
+        }
+      }
+    },
+    "Something quirky and unique" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo original y único"
           }
         }
       }
@@ -2099,6 +4049,46 @@
         }
       }
     },
+    "Steady and loyal, Taurus loves comfort, good food and beautiful things. Patient, dependable and a little stubborn." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constante y leal, Tauro ama la comodidad, la buena comida y las cosas bonitas. Paciente, confiable y un poco terco."
+          }
+        }
+      }
+    },
+    "Stone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piedra"
+          }
+        }
+      }
+    },
+    "Strength and integrity" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerza e integridad"
+          }
+        }
+      }
+    },
+    "Strong, ambitious and lucky" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerte, ambicioso y afortunado"
+          }
+        }
+      }
+    },
     "Sunset" : {
       "localizations" : {
         "es" : {
@@ -2129,12 +4119,32 @@
         }
       }
     },
+    "Tap + to add an idea to %@’s gift list." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca + para agregar una idea a la lista de regalos de %@."
+          }
+        }
+      }
+    },
     "Tap Edit to add a phone number, then message or call from here." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Editar para añadir un teléfono y luego envía mensajes o llama desde aquí."
+          }
+        }
+      }
+    },
+    "Taurus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tauro"
           }
         }
       }
@@ -2169,6 +4179,36 @@
         }
       }
     },
+    "The first sign of the zodiac: bold, energetic and always ready to go first. Aries loves a challenge and lives in the moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El primer signo del zodiaco: audaz, enérgico y siempre listo para ir primero. A Aries le encantan los retos y vive el momento."
+          }
+        }
+      }
+    },
+    "the Moon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la Luna"
+          }
+        }
+      }
+    },
+    "The newest tech gadget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El gadget de tecnología más nuevo"
+          }
+        }
+      }
+    },
     "The purchase didn’t go through. Please try again." : {
       "localizations" : {
         "es" : {
@@ -2179,12 +4219,32 @@
         }
       }
     },
+    "the Sun" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el Sol"
+          }
+        }
+      }
+    },
     "The theme colors the app and your widgets." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tema da color a la app y a tus widgets."
+          }
+        }
+      }
+    },
+    "Their sign, personality, birthstone and gift ideas that fit them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su signo, personalidad, piedra de nacimiento e ideas de regalo a su medida."
           }
         }
       }
@@ -2249,6 +4309,36 @@
         }
       }
     },
+    "Thoughtful" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atención"
+          }
+        }
+      }
+    },
+    "Thoughtful and practical, Virgo notices every detail and loves to help. Organized, modest and quietly kind." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atento y práctico, Virgo nota cada detalle y le encanta ayudar. Ordenado, modesto y amable sin hacer ruido."
+          }
+        }
+      }
+    },
+    "Tiger" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tigre"
+          }
+        }
+      }
+    },
     "Tip Jar" : {
       "localizations" : {
         "es" : {
@@ -2299,6 +4389,16 @@
         }
       }
     },
+    "Topaz" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topacio"
+          }
+        }
+      }
+    },
     "Track anniversaries and other yearly dates." : {
       "localizations" : {
         "es" : {
@@ -2309,12 +4409,32 @@
         }
       }
     },
+    "Travel gear or a nice backpack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículos de viaje o una buena mochila"
+          }
+        }
+      }
+    },
     "Try a different name." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prueba con otro nombre."
+          }
+        }
+      }
+    },
+    "Turned %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumplió %lld"
           }
         }
       }
@@ -2381,6 +4501,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cumple hoy"
+          }
+        }
+      }
+    },
+    "Turquoise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turquesa"
           }
         }
       }
@@ -2455,6 +4585,16 @@
         }
       }
     },
+    "Uranus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urano"
+          }
+        }
+      }
+    },
     "Use {name} for their first name and {age} for the age they’re turning. Choosing a template opens Messages with the text ready; you still tap Send." : {
       "localizations" : {
         "es" : {
@@ -2475,6 +4615,16 @@
         }
       }
     },
+    "Venus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venus"
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "es" : {
@@ -2485,12 +4635,122 @@
         }
       }
     },
+    "Violet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violeta"
+          }
+        }
+      }
+    },
+    "Virgo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virgo"
+          }
+        }
+      }
+    },
+    "Warm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidez"
+          }
+        }
+      }
+    },
+    "Warm, generous and made for the spotlight. Leo leads with heart, loves to celebrate and is fiercely loyal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cálido, generoso y hecho para brillar. Leo lidera con el corazón, ama celebrar y es muy leal."
+          }
+        }
+      }
+    },
+    "Warmth and creativity" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidez y creatividad"
+          }
+        }
+      }
+    },
+    "Water" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua"
+          }
+        }
+      }
+    },
     "What is it? (e.g. Adoption day)" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué es? (p. ej. Día de adopción)"
+          }
+        }
+      }
+    },
+    "Wisdom and faith" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabiduría y fe"
+          }
+        }
+      }
+    },
+    "Wise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabiduría"
+          }
+        }
+      }
+    },
+    "Wise, calm and intuitive" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabio, tranquilo e intuitivo"
+          }
+        }
+      }
+    },
+    "Witty" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenio"
+          }
+        }
+      }
+    },
+    "Workout gear or a race entry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ropa deportiva o la inscripción a una carrera"
           }
         }
       }
@@ -2531,6 +4791,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu compra está pendiente de aprobación."
+          }
+        }
+      }
+    },
+    "Zodiac & birthstone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zodiaco y piedra"
           }
         }
       }
