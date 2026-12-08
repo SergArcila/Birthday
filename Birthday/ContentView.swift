@@ -236,6 +236,11 @@ struct BirthdayRow: View {
                         .font(.body.weight(.semibold))
                         .lineLimit(1)
                     Group {
+                        if entry.kind != .birthday {
+                            Image(systemName: entry.kind.symbol)
+                                .foregroundStyle(.tint)
+                                .accessibilityLabel(entry.occasion)
+                        }
                         if entry.isManual {
                             Image(systemName: "iphone")
                                 .accessibilityLabel("Added in app")
@@ -263,11 +268,12 @@ struct BirthdayRow: View {
     /// One string, so it truncates once at the end instead of squeezing each piece.
     private var subtitle: String {
         let date = BirthdayFormat.nextDay(entry, now: now)
-        guard let age = entry.ageTurning(from: now) else { return date }
-        return date + " · " + String(localized: "Turns \(age)")
+        let occasion = entry.kind == .other ? " · " + entry.occasion : ""
+        guard let age = entry.ageTurning(from: now) else { return date + occasion }
+        return date + occasion + " · " + entry.kind.yearsText(age)
     }
 }
 
 #Preview {
-    ContentView().environment(BirthdayStore()).environment(AppRouter.shared)
+    ContentView().environment(BirthdayStore()).environment(AppRouter.shared).environment(Purchases.shared)
 }

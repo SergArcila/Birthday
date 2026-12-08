@@ -59,6 +59,16 @@
         }
       }
     },
+    "%@ is today ⭐️" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy es %@ ⭐️"
+          }
+        }
+      }
+    },
     "%@ turns %lld" : {
       "localizations" : {
         "en" : {
@@ -71,6 +81,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ cumple %2$lld"
+          }
+        }
+      }
+    },
+    "%@: %lld years" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$lld years"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld años"
+          }
+        }
+      }
+    },
+    "%@: %lld years together" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$lld years together"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld años juntos"
+          }
+        }
+      }
+    },
+    "%@’s anniversary 💍" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aniversario de %@ 💍"
           }
         }
       }
@@ -185,12 +237,42 @@
         }
       }
     },
+    "%lld years" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld años"
+          }
+        }
+      }
+    },
+    "%lld years today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld años hoy"
+          }
+        }
+      }
+    },
     "1 day before" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 día antes"
+          }
+        }
+      }
+    },
+    "1 month before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mes antes"
           }
         }
       }
@@ -225,12 +307,42 @@
         }
       }
     },
+    "Add Template" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir plantilla"
+          }
+        }
+      }
+    },
+    "Add a gift idea" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una idea de regalo"
+          }
+        }
+      }
+    },
     "Add a phone number in Contacts to message or call from here." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añade un número en Contactos para enviar mensajes o llamar desde aquí."
+          }
+        }
+      }
+    },
+    "Add anniversaries and other yearly dates." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade aniversarios y otras fechas anuales."
           }
         }
       }
@@ -315,6 +427,66 @@
         }
       }
     },
+    "An earlier heads-up for the people who matter most." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso anticipado para las personas que más te importan."
+          }
+        }
+      }
+    },
+    "Anniversaries & more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aniversarios y más"
+          }
+        }
+      }
+    },
+    "Anniversary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aniversario"
+          }
+        }
+      }
+    },
+    "Anniversary today 💍" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aniversario hoy 💍"
+          }
+        }
+      }
+    },
+    "App icon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icono de la app"
+          }
+        }
+      }
+    },
+    "App icons" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iconos de la app"
+          }
+        }
+      }
+    },
     "Backup" : {
       "localizations" : {
         "es" : {
@@ -335,6 +507,26 @@
         }
       }
     },
+    "Balloon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Globo"
+          }
+        }
+      }
+    },
+    "Berry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frutos rojos"
+          }
+        }
+      }
+    },
     "Birthday" : {
       "localizations" : {
         "es" : {
@@ -351,6 +543,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia de Cumpleaños %@"
+          }
+        }
+      }
+    },
+    "Birthday Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños Pro"
+          }
+        }
+      }
+    },
+    "Birthday Pro is restored." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños Pro se ha restaurado."
+          }
+        }
+      }
+    },
+    "Birthday is made by one person. Tips are optional, unlock nothing, and help keep the app ad-free." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños lo hace una sola persona. Las propinas son opcionales, no desbloquean nada y ayudan a que la app siga sin anuncios."
           }
         }
       }
@@ -415,6 +637,26 @@
         }
       }
     },
+    "Blank Message" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje en blanco"
+          }
+        }
+      }
+    },
+    "Bought" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprado"
+          }
+        }
+      }
+    },
     "Calendar" : {
       "localizations" : {
         "es" : {
@@ -445,6 +687,16 @@
         }
       }
     },
+    "Candle" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vela"
+          }
+        }
+      }
+    },
     "Celebrating today 🎉" : {
       "localizations" : {
         "es" : {
@@ -455,12 +707,32 @@
         }
       }
     },
+    "Citrus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cítrico"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "Color themes for the app and your widgets." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas de color para la app y tus widgets."
           }
         }
       }
@@ -545,6 +817,16 @@
         }
       }
     },
+    "Date" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha"
+          }
+        }
+      }
+    },
     "Day" : {
       "localizations" : {
         "es" : {
@@ -581,6 +863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar contacto"
+          }
+        }
+      }
+    },
+    "Delete Gift" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar regalo"
           }
         }
       }
@@ -655,12 +947,12 @@
         }
       }
     },
-    "Everything stays on this iPhone. No accounts, no tracking, no network." : {
+    "Everything stays on this iPhone. No accounts, no tracking. Purchases are handled by Apple." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo se queda en este iPhone. Sin cuentas, sin rastreo, sin red."
+            "value" : "Todo se queda en este iPhone. Sin cuentas ni rastreo. Las compras las gestiona Apple."
           }
         }
       }
@@ -695,12 +987,102 @@
         }
       }
     },
+    "Forest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bosque"
+          }
+        }
+      }
+    },
+    "Get an earlier heads-up for this person." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe un aviso anticipado para esta persona."
+          }
+        }
+      }
+    },
+    "Gift" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalo"
+          }
+        }
+      }
+    },
+    "Gift Tracker" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalos"
+          }
+        }
+      }
+    },
     "Gift ideas, favorite things, sizes…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ideas de regalo, cosas favoritas, tallas…"
+          }
+        }
+      }
+    },
+    "Gift tracker" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control de regalos"
+          }
+        }
+      }
+    },
+    "Given" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalado"
+          }
+        }
+      }
+    },
+    "Given in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalado en %@"
+          }
+        }
+      }
+    },
+    "Happy birthday, {name}! 🎂 Wishing you a wonderful year ahead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Feliz cumpleaños, {name}! 🎂 Te deseo un año maravilloso."
+          }
+        }
+      }
+    },
+    "Happy birthday, {name}! 🎉 Hope you have an amazing day!" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Feliz cumpleaños, {name}! 🎉 ¡Que tengas un día increíble!"
           }
         }
       }
@@ -721,6 +1103,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aviso previo"
+          }
+        }
+      }
+    },
+    "Idea" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea"
+          }
+        }
+      }
+    },
+    "Ideas, bought and given, year after year." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideas, comprados y regalados, año tras año."
           }
         }
       }
@@ -787,6 +1189,16 @@
         }
       }
     },
+    "Keep ideas, mark gifts as bought or given, and see what you gave last year." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda ideas, marca regalos como comprados o regalados y mira qué regalaste el año pasado."
+          }
+        }
+      }
+    },
     "Last name" : {
       "localizations" : {
         "es" : {
@@ -807,6 +1219,26 @@
         }
       }
     },
+    "Loading…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "Make every birthday special" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz especial cada cumpleaños"
+          }
+        }
+      }
+    },
     "Message" : {
       "localizations" : {
         "es" : {
@@ -823,6 +1255,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviar mensaje a %@"
+          }
+        }
+      }
+    },
+    "Message Templates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantillas de mensaje"
+          }
+        }
+      }
+    },
+    "Message templates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantillas de mensaje"
+          }
+        }
+      }
+    },
+    "Midnight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medianoche"
           }
         }
       }
@@ -937,6 +1399,16 @@
         }
       }
     },
+    "No Birthday Pro purchase found for this Apple Account." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna compra de Cumpleaños Pro para esta cuenta de Apple."
+          }
+        }
+      }
+    },
     "No birthday yet" : {
       "localizations" : {
         "es" : {
@@ -1007,6 +1479,16 @@
         }
       }
     },
+    "Ocean" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océano"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "es" : {
@@ -1027,12 +1509,62 @@
         }
       }
     },
+    "One-time purchase. Yours forever, no subscription." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un solo pago. Tuyo para siempre, sin suscripción."
+          }
+        }
+      }
+    },
+    "Only for %@. Everyone else uses the heads-up in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para %@. Los demás usan el aviso de Ajustes."
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra"
+          }
+        }
+      }
+    },
+    "PRO" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRO"
+          }
+        }
+      }
+    },
+    "Per-person reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos por persona"
           }
         }
       }
@@ -1057,6 +1589,16 @@
         }
       }
     },
+    "Pick a different Home Screen icon." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige otro icono para la pantalla de inicio."
+          }
+        }
+      }
+    },
     "Plan a message or a gift." : {
       "localizations" : {
         "es" : {
@@ -1077,6 +1619,16 @@
         }
       }
     },
+    "Price" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precio"
+          }
+        }
+      }
+    },
     "Privacy" : {
       "localizations" : {
         "es" : {
@@ -1087,12 +1639,32 @@
         }
       }
     },
+    "Pro feature" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Función Pro"
+          }
+        }
+      }
+    },
     "Reminder time" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora del recordatorio"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
           }
         }
       }
@@ -1113,6 +1685,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Quitar el cumpleaños de este contacto?"
+          }
+        }
+      }
+    },
+    "Restore Default Templates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar plantillas predeterminadas"
+          }
+        }
+      }
+    },
+    "Restore Purchases" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras"
+          }
+        }
+      }
+    },
+    "Same as Settings (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que en Ajustes (%@)"
           }
         }
       }
@@ -1157,12 +1759,12 @@
         }
       }
     },
-    "Saves your “In App Only” birthdays and notes to a file you keep, for example in iCloud Drive. Birthdays in Contacts are already backed up by Contacts." : {
+    "Saves your “In App Only” birthdays, notes and gift lists to a file you keep, for example in iCloud Drive. Birthdays in Contacts are already backed up by Contacts." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda tus cumpleaños «Solo en la app» y tus notas en un archivo que tú conservas, por ejemplo en iCloud Drive. Los cumpleaños de Contactos ya tienen copia en Contactos."
+            "value" : "Guarda tus cumpleaños «Solo en la app», notas y listas de regalos en un archivo que tú conservas, por ejemplo en iCloud Drive. Los cumpleaños de Contactos ya tienen copia en Contactos."
           }
         }
       }
@@ -1207,6 +1809,16 @@
         }
       }
     },
+    "Send your birthday wishes in one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía tus felicitaciones con un toque."
+          }
+        }
+      }
+    },
     "Sent — it will appear in about 5 seconds." : {
       "localizations" : {
         "es" : {
@@ -1227,6 +1839,56 @@
         }
       }
     },
+    "Special day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día especial"
+          }
+        }
+      }
+    },
+    "Spent this year: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastado este año: %@"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
+        }
+      }
+    },
+    "Sunset" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atardecer"
+          }
+        }
+      }
+    },
+    "Swipe right to mark a gift as bought or given. Tap one to add a price." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza a la derecha para marcar un regalo como comprado o regalado. Tócalo para añadir un precio."
+          }
+        }
+      }
+    },
     "Tap Edit to add a phone number, then message or call from here." : {
       "localizations" : {
         "es" : {
@@ -1237,12 +1899,82 @@
         }
       }
     },
+    "Thank you for supporting the app!" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Gracias por apoyar la app!"
+          }
+        }
+      }
+    },
+    "Thank you so much! 💛" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Muchísimas gracias! 💛"
+          }
+        }
+      }
+    },
     "That file isn’t a Birthday backup." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ese archivo no es una copia de Cumpleaños."
+          }
+        }
+      }
+    },
+    "The purchase didn’t go through. Please try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La compra no se completó. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "The theme colors the app and your widgets." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tema da color a la app y a tus widgets."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema"
+          }
+        }
+      }
+    },
+    "Themes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas"
+          }
+        }
+      }
+    },
+    "Themes, app icons, gift tracker, anniversaries and more." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas, iconos, control de regalos, aniversarios y más."
           }
         }
       }
@@ -1277,6 +2009,26 @@
         }
       }
     },
+    "Tip Jar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propinas"
+          }
+        }
+      }
+    },
+    "Tips aren’t available right now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las propinas no están disponibles ahora."
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "es" : {
@@ -1303,6 +2055,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mañana: %@"
+          }
+        }
+      }
+    },
+    "Track anniversaries and other yearly dates." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva aniversarios y otras fechas anuales."
           }
         }
       }
@@ -1353,6 +2115,16 @@
         }
       }
     },
+    "Turns %lld today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumple %lld hoy"
+          }
+        }
+      }
+    },
     "Turns %lld today 🎉" : {
       "localizations" : {
         "es" : {
@@ -1369,6 +2141,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cumple hoy"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo"
+          }
+        }
+      }
+    },
+    "Unlock Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear Pro"
+          }
+        }
+      }
+    },
+    "Unlock Pro for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear Pro por %@"
           }
         }
       }
@@ -1393,6 +2195,26 @@
         }
       }
     },
+    "Use both names, for example “Mom & Dad”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa los dos nombres, por ejemplo «Mamá y Papá»."
+          }
+        }
+      }
+    },
+    "Use {name} for their first name and {age} for the age they’re turning. Choosing a template opens Messages with the text ready; you still tap Send." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa {name} para su nombre y {age} para los años que cumple. Al elegir una plantilla se abre Mensajes con el texto listo; tú pulsas Enviar."
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "es" : {
@@ -1403,12 +2225,52 @@
         }
       }
     },
+    "What is it? (e.g. Adoption day)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué es? (p. ej. Día de adopción)"
+          }
+        }
+      }
+    },
     "Year" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Año"
+          }
+        }
+      }
+    },
+    "Years" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Años"
+          }
+        }
+      }
+    },
+    "You have Birthday Pro 🎉" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes Cumpleaños Pro 🎉"
+          }
+        }
+      }
+    },
+    "Your purchase is waiting for approval." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compra está pendiente de aprobación."
           }
         }
       }
@@ -1463,6 +2325,16 @@
         }
       }
     },
+    "{age} years young! Happy birthday, {name}! 🥳" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡{age} años y como nuevo! ¡Feliz cumpleaños, {name}! 🥳"
+          }
+        }
+      }
+    },
     "🎂 Test reminder" : {
       "localizations" : {
         "es" : {
@@ -1479,6 +2351,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🎂 Hoy: %@"
+          }
+        }
+      }
+    },
+    "🎉 Today: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🎉 Hoy: %@"
           }
         }
       }

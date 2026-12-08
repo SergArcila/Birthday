@@ -1,0 +1,79 @@
+{
+  "identifier" : "B1D7A001",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : true,
+      "internalID" : "3611437436",
+      "localizations" : [
+        {
+          "description" : "Themes, app icons, per-person reminders, message templates, gift tracker and anniversaries.",
+          "displayName" : "Birthday Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "SergioArcila.Birthday.pro",
+      "referenceName" : "Birthday Pro",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "2958933358",
+      "localizations" : [
+        {
+          "description" : "A small thank-you.",
+          "displayName" : "Coffee ☕️",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "SergioArcila.Birthday.tip.small",
+      "referenceName" : "Tip: Coffee",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "3083212721",
+      "localizations" : [
+        {
+          "description" : "A sweet thank-you.",
+          "displayName" : "Cupcake 🧁",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "SergioArcila.Birthday.tip.medium",
+      "referenceName" : "Tip: Cupcake",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "1808551846",
+      "localizations" : [
+        {
+          "description" : "A big thank-you.",
+          "displayName" : "Birthday Cake 🎂",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "SergioArcila.Birthday.tip.large",
+      "referenceName" : "Tip: Birthday Cake",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "487SWZHX7U",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

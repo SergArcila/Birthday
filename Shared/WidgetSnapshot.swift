@@ -18,6 +18,14 @@ struct WidgetPerson: Codable, Hashable, Sendable, Identifiable {
     var year: Int?
     /// First line of the person's notes / gift ideas, if any.
     var note: String?
+    /// nil = birthday (and older snapshots).
+    var kind: EventKind? = nil
+
+    /// "Ana & Ben 💍" for anniversaries and other dates, the plain name for birthdays.
+    var displayName: String {
+        guard let kind, kind != .birthday else { return name }
+        return "\(name) \(kind.emoji)"
+    }
 }
 
 struct WidgetSnapshot: Codable, Equatable, Sendable {

@@ -9,6 +9,7 @@ struct BirthdayDetailView: View {
     let entryID: String
 
     @Environment(BirthdayStore.self) private var store
+    @Environment(Purchases.self) private var purchases
     @Environment(\.openURL) private var openURL
     @State private var editingManual: ManualBirthday?
     @State private var editingContact: ContactID?
@@ -45,13 +46,29 @@ struct BirthdayDetailView: View {
                 Text("Saved only on this iPhone. Not added to Contacts.")
             }
 
+            if purchases.isPro {
+                GiftTrackerSection(entry: entry)
+            } else {
+                Section {
+                    ProTeaserRow(title: "Gift tracker",
+                                 detail: "Keep ideas, mark gifts as bought or given, and see what you gave last year.",
+                                 icon: "checklist")
+                }
+            }
+
+            remindersSection(entry)
+
             Section {
-                LabeledContent("Birthday", value: birthdayText(entry))
+                LabeledContent(entry.occasion, value: birthdayText(entry))
                 if let next = entry.nextOccurrence(from: store.now) {
                     LabeledContent("Next", value: BirthdayFormat.longDay(next))
                 }
                 if let age = entry.ageTurning(from: store.now) {
-                    LabeledContent(days == 0 ? "Turns today" : "Turns", value: "\(age)")
+                    if entry.kind == .birthday {
+                        LabeledContent(days == 0 ? "Turns today" : "Turns", value: "\(age)")
+                    } else {
+                        LabeledContent("Years", value: "\(age)")
+                    }
                 }
                 LabeledContent("Saved in", value: entry.isManual ? String(localized: "This app") : String(localized: "Contacts"))
             }
@@ -90,6 +107,41 @@ struct BirthdayDetailView: View {
         }
     }
 
+    @ViewBuilder
+    private func remindersSection(_ entry: BirthdayEntry) -> some View {
+        Section {
+            if purchases.isPro {
+                Picker(selection: headsUpBinding(entry)) {
+                    Text("Same as Settings (\(NotificationSettings.headsUpLabel(NotificationSettings.load().headsUpDays)))")
+                        .tag(Int?.none)
+                    ForEach(PersonReminders.choices, id: \.self) { days in
+                        Text(NotificationSettings.headsUpLabel(days)).tag(Int?.some(days))
+                    }
+                } label: {
+                    Label("Heads-up", systemImage: "bell.badge")
+                }
+            } else {
+                ProTeaserRow(title: "Per-person reminders",
+                             detail: "Get an earlier heads-up for this person.",
+                             icon: "bell.badge")
+            }
+        } header: {
+            Text("Reminders")
+        } footer: {
+            if purchases.isPro {
+                Text("Only for \(entry.shortName). Everyone else uses the heads-up in Settings.")
+            }
+        }
+    }
+
+    private func headsUpBinding(_ entry: BirthdayEntry) -> Binding<Int?> {
+        Binding {
+            store.headsUpOverride(for: entry)
+        } set: { days in
+            Task { await store.setHeadsUpOverride(days, for: entry) }
+        }
+    }
+
     private func header(_ entry: BirthdayEntry, days: Int) -> some View {
         VStack(spacing: 14) {
             AvatarView(entry: entry, size: 112)
@@ -97,15 +149,14 @@ struct BirthdayDetailView: View {
                 Text(entry.fullName)
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
-                Text(countdownText(days))
+                Text(countdownText(days, entry: entry))
                     .font(.headline)
-                    .foregroundStyle(days == 0 ? Color.accentColor : .secondary)
+                    .foregroundStyle(days == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             }
 
             GlassEffectContainer(spacing: 12) {
                 HStack(spacing: 12) {
-                    actionButton("Message", systemImage: "message.fill",
-                                 url: entry.phoneNumbers.first.flatMap(Messaging.smsURL))
+                    messageButton(entry)
                     actionButton("Call", systemImage: "phone.fill",
                                  url: entry.phoneNumbers.first.flatMap(Messaging.telURL))
                     Button { edit(entry) } label: {
@@ -127,6 +178,29 @@ struct BirthdayDetailView: View {
         .padding(.vertical, 12)
     }
 
+    /// With Pro and templates: a menu of ready-made messages; otherwise opens a blank message.
+    @ViewBuilder
+    private func messageButton(_ entry: BirthdayEntry) -> some View {
+        let number = entry.phoneNumbers.first
+        let messages = purchases.isPro ? MessageTemplates.messages(for: entry, now: store.now) : []
+        if let number, !messages.isEmpty {
+            Menu {
+                ForEach(messages, id: \.self) { text in
+                    Button(text) { if let url = Messaging.smsURL(number, body: text) { openURL(url) } }
+                }
+                Divider()
+                Button("Blank Message", systemImage: "square.and.pencil") {
+                    if let url = Messaging.smsURL(number) { openURL(url) }
+                }
+            } label: {
+                actionLabel("Message", systemImage: "message.fill")
+            }
+            .buttonStyle(.glass)
+        } else {
+            actionButton("Message", systemImage: "message.fill", url: number.flatMap { Messaging.smsURL($0) })
+        }
+    }
+
     private func actionButton(_ title: LocalizedStringKey, systemImage: String, url: URL?) -> some View {
         Button { if let url { openURL(url) } } label: {
             actionLabel(title, systemImage: systemImage)
@@ -144,8 +218,10 @@ struct BirthdayDetailView: View {
         .padding(.vertical, 6)
     }
 
-    private func countdownText(_ days: Int) -> String {
+    private func countdownText(_ days: Int, entry: BirthdayEntry) -> String {
         switch days {
+        case 0 where entry.kind == .anniversary: String(localized: "Anniversary today 💍")
+        case 0 where entry.kind == .other: String(localized: "\(entry.occasion) is today ⭐️")
         case 0: String(localized: "Birthday today 🎉")
         case 1: String(localized: "Tomorrow")
         default: String(localized: "\(days) days to go")

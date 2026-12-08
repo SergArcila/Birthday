@@ -102,7 +102,7 @@ enum WidgetText {
 
     static func detail(_ item: WidgetSnapshot.Upcoming) -> String {
         if let age = item.age {
-            return item.days == 0 ? String(localized: "Turns \(age) today") : String(localized: "Turns \(age)")
+            return (item.person.kind ?? .birthday).yearsText(age, today: item.days == 0)
         }
         return date(item.date)
     }
@@ -154,7 +154,7 @@ private func firstGroup(_ entry: BirthdayTimelineEntry) -> [WidgetSnapshot.Upcom
 private func names(_ group: [WidgetSnapshot.Upcoming]) -> String {
     switch group.count {
     case 0: ""
-    case 1: group[0].person.name
+    case 1: group[0].person.displayName
     case 2: String(localized: "\(group[0].person.shortName) & \(group[1].person.shortName)")
     default: String(localized: "\(group[0].person.shortName) & \(group.count - 1) more")
     }
@@ -264,7 +264,7 @@ private struct LargeView: View {
             HStack {
                 Label("Upcoming Birthdays", systemImage: "gift.fill")
                     .font(.headline)
-                    .foregroundStyle(.pink)
+                    .foregroundStyle(AppTheme.current.accent)
                     .widgetAccentable()
                 Spacer()
             }
@@ -273,7 +273,7 @@ private struct LargeView: View {
                     HStack(spacing: 12) {
                         InitialsAvatar(name: item.person.name, initials: item.person.initials, size: 38)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(item.person.name)
+                            Text(item.person.displayName)
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
                             Text(item.person.note.map { "🎁 \($0)" } ?? WidgetText.detail(item))
@@ -287,7 +287,7 @@ private struct LargeView: View {
                             .monospacedDigit()
                             .foregroundStyle(item.days == 0 ? .white : .primary)
                             .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(item.days == 0 ? AnyShapeStyle(.pink) : AnyShapeStyle(.fill.tertiary),
+                            .background(item.days == 0 ? AnyShapeStyle(AppTheme.current.accent) : AnyShapeStyle(.fill.tertiary),
                                         in: .capsule)
                     }
                 }

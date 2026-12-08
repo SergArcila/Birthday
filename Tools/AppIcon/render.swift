@@ -1,5 +1,6 @@
 // Renders the Birthday app icon (gift) and the earlier concepts with CoreGraphics, no external assets.
 // Usage: swift Tools/AppIcon/render.swift <outdir>   then copy gift-{light,dark,tinted}.png into AppIcon.appiconset
+//        swift Tools/AppIcon/render.swift <outdir> alternates   → the Birthday Pro alternate icons + previews
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -19,6 +20,17 @@ let pink = rgb(0xFF375F), orange = rgb(0xFF9F0A), purple = rgb(0xBF5AF2),
 
 enum Variant { case light, dark, tinted }
 
+/// Colors of the light (default) icon background and ribbon. Alternate icons swap these.
+struct Palette {
+    var gradient: [CGColor]
+    var glow1: UInt32, glow2: UInt32
+    var ribbon: CGColor
+    var darkTop: UInt32, darkBottom: UInt32
+}
+let sunsetPalette = Palette(gradient: [pink, rgb(0xFF5A4E), orange], glow1: 0xBF5AF2, glow2: 0xFFD60A,
+                            ribbon: deepPink, darkTop: 0x2A0E1A, darkBottom: 0x120610)
+var palette = sunsetPalette
+
 func makeContext(_ size: CGFloat = S) -> CGContext {
     let ctx = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
                         space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!   // App Store: no alpha
@@ -37,17 +49,17 @@ func save(_ image: CGImage, _ path: String) {
 func background(_ ctx: CGContext, _ v: Variant) {
     switch v {
     case .light:
-        let g = CGGradient(colorsSpace: cs, colors: [pink, rgb(0xFF5A4E), orange] as CFArray, locations: [0, 0.55, 1])!
+        let g = CGGradient(colorsSpace: cs, colors: palette.gradient as CFArray, locations: [0, 0.55, 1])!
         ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: S, y: S), options: [])
         // purple glow bottom-left, yellow glow top-right
-        let glow1 = CGGradient(colorsSpace: cs, colors: [rgb(0xBF5AF2, 0.85), rgb(0xBF5AF2, 0)] as CFArray, locations: [0, 1])!
+        let glow1 = CGGradient(colorsSpace: cs, colors: [rgb(palette.glow1, 0.85), rgb(palette.glow1, 0)] as CFArray, locations: [0, 1])!
         ctx.drawRadialGradient(glow1, startCenter: CGPoint(x: 80, y: 980), startRadius: 0,
                                endCenter: CGPoint(x: 80, y: 980), endRadius: 620, options: [])
-        let glow2 = CGGradient(colorsSpace: cs, colors: [rgb(0xFFD60A, 0.55), rgb(0xFFD60A, 0)] as CFArray, locations: [0, 1])!
+        let glow2 = CGGradient(colorsSpace: cs, colors: [rgb(palette.glow2, 0.55), rgb(palette.glow2, 0)] as CFArray, locations: [0, 1])!
         ctx.drawRadialGradient(glow2, startCenter: CGPoint(x: 1000, y: 40), startRadius: 0,
                                endCenter: CGPoint(x: 1000, y: 40), endRadius: 520, options: [])
     case .dark:
-        let g = CGGradient(colorsSpace: cs, colors: [rgb(0x2A0E1A), rgb(0x120610)] as CFArray, locations: [0, 1])!
+        let g = CGGradient(colorsSpace: cs, colors: [rgb(palette.darkTop), rgb(palette.darkBottom)] as CFArray, locations: [0, 1])!
         ctx.drawLinearGradient(g, start: .zero, end: CGPoint(x: S, y: S), options: [])
     case .tinted:
         ctx.setFillColor(rgb(0x000000)); ctx.fill(CGRect(x: 0, y: 0, width: S, height: S))
@@ -56,7 +68,7 @@ func background(_ ctx: CGContext, _ v: Variant) {
 
 /// Foreground fill: white on the colorful icon, pink on dark, light gray for the tinted (grayscale) icon.
 func ink(_ v: Variant) -> CGColor { v == .light ? white : v == .dark ? pink : rgb(0xF2F2F2) }
-func accent(_ v: Variant) -> CGColor { v == .light ? deepPink : v == .dark ? orange : rgb(0x7A7A7A) }
+func accent(_ v: Variant) -> CGColor { v == .light ? palette.ribbon : v == .dark ? orange : rgb(0x7A7A7A) }
 
 func softShadow(_ ctx: CGContext, _ v: Variant) {
     if v == .light { ctx.setShadow(offset: CGSize(width: 0, height: 18), blur: 40, color: rgb(0x8A0F2E, 0.35)) }
@@ -173,6 +185,42 @@ func drawCandle(_ ctx: CGContext, _ v: Variant) {
 // MARK: - Render
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "."
+
+/// Small square preview (no mask; the app rounds it) for the in-app icon picker.
+func savePreview(_ image: CGImage, _ path: String, size: CGFloat = 240) {
+    let ctx = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
+                        space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.interpolationQuality = .high
+    ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+    save(ctx.makeImage()!, path)
+}
+
+if CommandLine.arguments.count > 2, CommandLine.arguments[2] == "alternates" {
+    let ocean = Palette(gradient: [rgb(0x0A84FF), rgb(0x30A8D8), rgb(0x40C8E0)], glow1: 0x5E5CE6, glow2: 0x66D4CF,
+                        ribbon: rgb(0x0A4FC4), darkTop: 0x0A1A2E, darkBottom: 0x050C16)
+    let midnight = Palette(gradient: [rgb(0x2B1B5E), rgb(0x3A2A8C), rgb(0x5E5CE6)], glow1: 0xBF5AF2, glow2: 0x64D2FF,
+                           ribbon: pink, darkTop: 0x16102E, darkBottom: 0x0A0716)
+    let alternates: [(String, Palette, (CGContext, Variant) -> Void)] = [
+        ("Balloon", sunsetPalette, drawBalloon), ("Candle", sunsetPalette, drawCandle),
+        ("Ocean", ocean, drawGift), ("Midnight", midnight, drawGift),
+    ]
+    for (name, pal, draw) in alternates {
+        palette = pal
+        for v in [Variant.light, .dark, .tinted] {
+            let ctx = makeContext()
+            background(ctx, v)
+            draw(ctx, v)
+            let img = ctx.makeImage()!
+            save(img, "\(out)/\(name)-\(v).png")
+            if v == .light { savePreview(img, "\(out)/\(name)-preview.png") }
+        }
+    }
+    palette = sunsetPalette
+    let ctx = makeContext(); background(ctx, .light); drawGift(ctx, .light)
+    savePreview(ctx.makeImage()!, "\(out)/Default-preview.png")
+    print("ok")
+    exit(0)
+}
 let designs: [(String, (CGContext, Variant) -> Void)] = [("gift", drawGift), ("balloon", drawBalloon), ("candle", drawCandle)]
 var previews: [CGImage] = []
 for (name, draw) in designs {

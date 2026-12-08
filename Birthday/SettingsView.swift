@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(BirthdayStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.appTheme) private var theme
 
     @AppStorage(NotificationSettings.enabledKey) private var enabled = true
     @AppStorage(NotificationSettings.minutesKey) private var minutes = NotificationSettings.defaultMinutes
@@ -20,10 +21,14 @@ struct SettingsView: View {
     @State private var showExporter = false
     @State private var showImporter = false
     @State private var backupMessage: String?
+    @State private var restoreMessage: String?
+    @Environment(Purchases.self) private var purchases
 
     var body: some View {
         NavigationStack {
             Form {
+                ProSettingsSection()
+
                 Section {
                     Toggle(isOn: $enabled) {
                         Label("Birthday reminders", systemImage: "bell.badge.fill")
@@ -34,11 +39,13 @@ struct SettingsView: View {
                         }
                         Picker(selection: $headsUpDays) {
                             ForEach(NotificationSettings.headsUpChoices, id: \.self) { days in
-                                Text(headsUpLabel(days)).tag(days)
+                                Text(NotificationSettings.headsUpLabel(days)).tag(days)
                             }
                         } label: {
                             Label("Heads-up", systemImage: "calendar.badge.clock")
                         }
+                        // A menu picker keeps the tint it was drawn with; rebuild it when the theme changes.
+                        .id(theme)
                     }
                 } header: {
                     Text("Notifications")
@@ -83,11 +90,22 @@ struct SettingsView: View {
                 } header: {
                     Text("Backup")
                 } footer: {
-                    Text("Saves your “In App Only” birthdays and notes to a file you keep, for example in iCloud Drive. Birthdays in Contacts are already backed up by Contacts.")
+                    Text("Saves your “In App Only” birthdays, notes and gift lists to a file you keep, for example in iCloud Drive. Birthdays in Contacts are already backed up by Contacts.")
+                }
+
+                TipJarSection()
+
+                Section {
+                    Button { Task { restoreMessage = await restore() } } label: {
+                        Label("Restore Purchases", systemImage: "arrow.clockwise")
+                    }
+                    if let restoreMessage {
+                        Text(restoreMessage).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
 
                 Section {
-                    Label("Everything stays on this iPhone. No accounts, no tracking, no network.", systemImage: "lock.shield")
+                    Label("Everything stays on this iPhone. No accounts, no tracking. Purchases are handled by Apple.", systemImage: "lock.shield")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     LabeledContent("Version", value: appVersion)
@@ -134,16 +152,6 @@ struct SettingsView: View {
         }
     }
 
-    private func headsUpLabel(_ days: Int) -> String {
-        switch days {
-        case 0: return String(localized: "Off")
-        case 1: return String(localized: "1 day before")
-        case 7: return String(localized: "1 week before")
-        case 14: return String(localized: "2 weeks before")
-        default: return String(localized: "\(days) days before")
-        }
-    }
-
     private func applyChanges() async {
         await store.rescheduleNotifications()
         await refreshStatus()
@@ -161,7 +169,8 @@ struct SettingsView: View {
     }
 
     private func prepareExport() {
-        let backup = BirthdayBackup.make(manual: ManualStore.load(), entries: store.entries, notes: store.notes)
+        let backup = BirthdayBackup.make(manual: ManualStore.load(), entries: store.entries,
+                                         notes: store.notes, gifts: store.allGifts)
         do {
             exportDocument = BackupDocument(data: try backup.encoded())
             showExporter = true
@@ -178,11 +187,19 @@ struct SettingsView: View {
             backupMessage = String(localized: "That file isn’t a Birthday backup.")
             return
         }
-        let merged = backup.merge(intoManual: ManualStore.load(), entries: store.entries, notes: store.notes)
+        let merged = backup.merge(intoManual: ManualStore.load(), entries: store.entries,
+                                  notes: store.notes, gifts: store.allGifts)
         if merged.addedBirthdays > 0 { ManualStore.save(merged.manual) }
+        if merged.importedGifts > 0 { store.replaceGifts(merged.gifts) }
         await store.replaceNotes(merged.notes)
         await store.reload()
         backupMessage = String(localized: "Imported \(merged.addedBirthdays) birthdays and \(merged.importedNotes) notes.")
+    }
+
+    private func restore() async -> String {
+        await purchases.restore()
+            ? String(localized: "Birthday Pro is restored.")
+            : String(localized: "No Birthday Pro purchase found for this Apple Account.")
     }
 
     private func sendTest() async {

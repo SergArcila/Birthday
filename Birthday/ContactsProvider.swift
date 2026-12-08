@@ -157,7 +157,7 @@ extension ContactsProvider {
         let mutable = contact.mutableCopy() as! CNMutableContact
         let req = CNSaveRequest(); req.delete(mutable)
         try store.execute(req)
-        NotesStore.remove(entryID: BirthdayEntry.Source.contact(id: identifier).entryID)
+        PersonData.remove(entryID: BirthdayEntry.Source.contact(id: identifier).entryID)
     }
 
     static func createContact(firstName: String,
