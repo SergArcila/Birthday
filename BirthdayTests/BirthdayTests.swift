@@ -203,3 +203,27 @@ struct NotificationPlanTests {
         #expect(body == "Ana turns 36")
     }
 }
+
+// MARK: - List sections
+
+struct SectionTests {
+    @Test func groupsIntoTodayWeekMonthLater() {
+        let now = date(2026, 12, 7, 12)
+        let entries = [entry("Later", "", 3, 1), entry("Today", "", 12, 7), entry("Week", "", 12, 14),
+                       entry("Month", "", 12, 20), entry("Tomorrow", "", 12, 8)]
+        let sections = BirthdaySection.group(entries, now: now, calendar: cal)
+        #expect(sections.map(\.kind) == [.today, .thisWeek, .thisMonth, .later])
+        #expect(sections[1].entries.map(\.firstName) == ["Tomorrow", "Week"])
+    }
+
+    @Test func emptySectionsAreOmitted() {
+        let sections = BirthdaySection.group([entry("Later", "", 3, 1)], now: date(2026, 12, 7), calendar: cal)
+        #expect(sections.map(\.kind) == [.later])
+    }
+
+    @Test func countdownWording() {
+        #expect(BirthdayFormat.countdown(0) == "Today")
+        #expect(BirthdayFormat.countdown(1) == "Tomorrow")
+        #expect(BirthdayFormat.countdown(12) == "in 12 days")
+    }
+}

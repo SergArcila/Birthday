@@ -6,122 +6,63 @@
 //
 
 import SwiftUI
-import Contacts
 import UIKit
 
 struct ContentView: View {
-    private var currentYear: Int {
-        Calendar.current.component(.year, from: Date())
-    }
-
-    private func nextOccurrenceYear(_ month: Int, _ day: Int) -> Int {
-        let date = nextDate(month, day) // you already have nextDate(_:_:)
-        return Calendar.current.component(.year, from: date)
-    }
-
-    /// Split the "coming up" group into this year vs. next year.
-    private var upcomingSplit: (thisYear: [RowItem], nextYear: [RowItem]) {
-        var thisYear: [RowItem] = []
-        var nextYear: [RowItem] = []
-        for item in groups.upcoming {
-            if nextOccurrenceYear(item.month, item.day) == currentYear {
-                thisYear.append(item)
-            } else {
-                nextYear.append(item)
-            }
-        }
-        // keep your “soonest first” ordering
-        let sorter: (RowItem, RowItem) -> Bool = { a, b in
-            daysUntilNext(a.month, a.day) < daysUntilNext(b.month, b.day)
-        }
-        return (thisYear.sorted(by: sorter), nextYear.sorted(by: sorter))
-    }
-
-    private func yearHeader(_ year: Int) -> some View {
-        Text(verbatim: String(year))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.leading, 4)
-    }
-
-    private var noTodayRow: some View {
-        Text("No birthdays today :(")
-            .font(.callout)
-            .foregroundStyle(.primary)
-    }
     @Environment(BirthdayStore.self) private var store
+    @Environment(\.openURL) private var openURL
 
-    // UI
+    @State private var searchText = ""
     @State private var showAddSheet = false
     @State private var showSettings = false
     @State private var editingManual: ManualBirthday?
-    private struct ContactID: Identifiable { let id: String }
     @State private var editingContact: ContactID?
 
     var body: some View {
         NavigationStack {
             List {
-                if allItems.isEmpty {
-                    ContentUnavailableView(
-                        "No birthdays yet",
-                        systemImage: "gift",
-                        description: Text("Add from Contacts or manually to get started.")
-                    )
+                if store.contactsDenied {
+                    contactsDeniedRow
                 }
-                else {
-                    // TODAY — big banner + rows
-                    // TODAY — one section, consistent spacing with others
-                    Section{
-                        if !groups.today.isEmpty {
-                            // 1) Banner (no header)
-                            Section {
-                                todayBanner(count: groups.today.count)
-                                    .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 16))
-                                    .listRowBackground(Color.clear)
+
+                if store.entries.isEmpty {
+                    if store.hasLoaded {
+                        ContentUnavailableView(
+                            "No birthdays yet",
+                            systemImage: "gift",
+                            description: Text("Add birthdays in Contacts or tap + to add one.")
+                        )
+                    }
+                } else if !searchText.isEmpty && filtered.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                } else {
+                    let sections = BirthdaySection.group(filtered, now: store.now)
+                    if searchText.isEmpty {
+                        todayHeader(count: sections.first { $0.kind == .today }?.entries.count ?? 0)
+                    }
+                    ForEach(sections) { section in
+                        Section(section.kind.title) {
+                            ForEach(section.entries) { entry in
+                                NavigationLink(value: entry.id) {
+                                    BirthdayRow(entry: entry, now: store.now)
+                                }
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    swipeActions(for: entry)
+                                }
                             }
-                        }
-                    }
-                    Section {
-                        if groups.today.isEmpty {
-                            noTodayRow            // now inside the section ✅
-                            // (no custom insets here; let List handle it)
-                        } else {
-                            ForEach(groups.today) { row in
-                                rowView(row)
-                            }
-                        }
-                    } header: {
-                        sectionHeader(title: "Today")
-                    }
-                    
-                    // THIS WEEK (1–7 days) — separate section
-                    if !groups.week.isEmpty {
-                        Section {
-                            ForEach(groups.week) { row in rowView(row) }
-                        } header: {
-                            sectionHeader(title: "This week")
-                        }
-                    }
-                    
-                    // COMING UP (8+ days), then next year
-                    let split = upcomingSplit
-                    if !split.thisYear.isEmpty {
-                        Section {
-                            ForEach(split.thisYear) { row in rowView(row) }
-                        } header: {
-                            sectionHeader(title: "Coming up")
-                        }
-                    }
-                    if !split.nextYear.isEmpty {
-                        Section {
-                            ForEach(split.nextYear) { row in rowView(row) }
-                        } header: {
-                            yearHeader(currentYear + 1)
                         }
                     }
                 }
             }
             .navigationTitle("Birthdays")
+            .navigationDestination(for: String.self) { id in
+                BirthdayDetailView(entryID: id)
+            }
+            .searchable(text: $searchText, prompt: "Search names")
+            .refreshable { await store.reload() }
+            .overlay {
+                if !store.hasLoaded { ProgressView() }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showAddSheet = true } label: { Image(systemName: "plus") }
@@ -129,159 +70,188 @@ struct ContentView: View {
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     NavigationLink {
-                        // if you don't keep manual, pass []
                         BirthdaysCalendarScreen(entries: store.entries)
                     } label: { Image(systemName: "calendar") }
-
+                        .accessibilityLabel("Calendar")
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                 }
             }
-            .refreshable { await reloadAll() }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
-        .sheet(isPresented: $showAddSheet) {
-            AddBirthdaySheet {
-                Task { await reloadAll() }
-            }
-        }
-        .sheet(item: $editingManual) { m in
-            EditManualBirthdayView(item: m)
-        }
+        .sheet(isPresented: $showAddSheet, onDismiss: reload) { AddBirthdaySheet() }
+        .sheet(item: $editingManual) { EditManualBirthdayView(item: $0) }
+        .sheet(item: $editingContact, onDismiss: reload) { ContactBirthdayEditorView(contactId: $0.id) }
+    }
 
-        .sheet(item: $editingContact) { id in
-            ContactBirthdayEditorView(contactId: id.id) {
-                Task { await reloadAll() }
-            }
+    private func reload() { Task { await store.reload() } }
+
+    private var filtered: [BirthdayEntry] {
+        let q = searchText.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return store.entries }
+        return store.entries.filter {
+            $0.fullName.range(of: q, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
     }
 
-    // MARK: - Row view
+    // MARK: - Pieces
 
     @ViewBuilder
-    private func rowView(_ item: RowItem) -> some View {
-        HStack {
+    private func todayHeader(count: Int) -> some View {
+        if count > 0 {
+            TodayBanner(count: count)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        }
+    }
+
+    private var contactsDeniedRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Contacts access is off", systemImage: "person.crop.circle.badge.exclamationmark")
+                .font(.headline)
+            Text("Allow access to show birthdays from your Contacts. Manual entries still work.")
+                .font(.footnote).foregroundStyle(.secondary)
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(.footnote.bold())
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func swipeActions(for entry: BirthdayEntry) -> some View {
+        if let manualId = entry.manualId {
+            Button(role: .destructive) { ManualStore.remove(id: manualId) } label: {
+                Label("Delete", systemImage: "trash")
+            }
+            Button {
+                editingManual = ManualStore.load().first { $0.id == manualId }
+            } label: { Label("Edit", systemImage: "pencil") }
+        } else if let cid = entry.contactId {
+            Button { editingContact = ContactID(id: cid) } label: {
+                Label("Edit", systemImage: "pencil")
+            }
+        }
+    }
+}
+
+struct ContactID: Identifiable { let id: String }
+
+// MARK: - Sections
+
+struct BirthdaySection: Identifiable {
+    enum Kind: Int, CaseIterable {
+        case today, thisWeek, thisMonth, later
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .today: "Today"
+            case .thisWeek: "This week"
+            case .thisMonth: "This month"
+            case .later: "Later"
+            }
+        }
+
+        /// today = 0 days, this week = 1–7, this month = 8–30, later = 31+.
+        init(daysUntil d: Int) {
+            switch d {
+            case 0: self = .today
+            case 1...7: self = .thisWeek
+            case 8...30: self = .thisMonth
+            default: self = .later
+            }
+        }
+    }
+
+    let kind: Kind
+    let entries: [BirthdayEntry]
+    var id: Int { kind.rawValue }
+
+    static func group(_ entries: [BirthdayEntry], now: Date, calendar: Calendar = .current) -> [BirthdaySection] {
+        let withDays: [(BirthdayEntry, Int)] = entries
+            .map { ($0, $0.daysUntilNext(from: now, calendar: calendar)) }
+            .sorted { (a: (BirthdayEntry, Int), b: (BirthdayEntry, Int)) -> Bool in
+                if a.1 != b.1 { return a.1 < b.1 }
+                return a.0.fullName.localizedStandardCompare(b.0.fullName) == .orderedAscending
+            }
+        let grouped = Dictionary(grouping: withDays) { Kind(daysUntil: $0.1) }
+        return Kind.allCases.compactMap { kind in
+            guard let items = grouped[kind], !items.isEmpty else { return nil }
+            return BirthdaySection(kind: kind, entries: items.map(\.0))
+        }
+    }
+}
+
+// MARK: - Formatting helpers
+
+enum BirthdayFormat {
+    /// "Today", "Tomorrow", "in 5 days".
+    static func countdown(_ days: Int) -> String {
+        switch days {
+        case 0: String(localized: "Today")
+        case 1: String(localized: "Tomorrow")
+        default: String(localized: "in \(days) days")
+        }
+    }
+
+    /// "Mar 14" — the birthday itself (Feb 29 stays Feb 29).
+    static func monthDay(_ entry: BirthdayEntry) -> String {
+        var comps = DateComponents(year: 2000, month: entry.month, day: entry.day)
+        comps.calendar = Calendar(identifier: .gregorian)
+        guard let date = comps.date else { return "\(entry.month)/\(entry.day)" }
+        return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+}
+
+// MARK: - Row & banner
+
+struct BirthdayRow: View {
+    let entry: BirthdayEntry
+    let now: Date
+
+    var body: some View {
+        let days = entry.daysUntilNext(from: now)
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.fullName).font(.headline)
-                Text("\(formattedMonthDay(item.month, item.day)) · \(countdownString(item.month, item.day))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Text(entry.fullName).font(.headline)
+                HStack(spacing: 4) {
+                    Text(BirthdayFormat.monthDay(entry))
+                    if let age = entry.ageTurning(from: now) {
+                        Text("· turns \(age)")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             }
             Spacer()
-            if item.isManual {
-                Text("Manual")
-                    .font(.caption2)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Color.gray.opacity(0.15))
-                    .clipShape(Capsule())
-            } else {
-                Text("🎂")
-            }
+            Text(BirthdayFormat.countdown(days))
+                .font(.subheadline.weight(days <= 1 ? .semibold : .regular))
+                .foregroundStyle(days == 0 ? Color.pink : days == 1 ? Color.orange : Color.secondary)
         }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if let manualId = item.manualId,
-               let m = ManualStore.load().first(where: { $0.id == manualId }) {
-
-                Button {
-                    editingManual = m
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
-
-                Button(role: .destructive) {
-                    deleteManual(manualId)
-                } label: {
-                    Label("Delete", systemImage: "trash")
-                }
-
-            } else if let cid = item.contactId {
-                Button {
-                    editingContact = ContactID(id: cid)
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
-            }
-        }
+        .accessibilityElement(children: .combine)
     }
+}
 
-    // MARK: - Section headers & banner
+struct TodayBanner: View {
+    let count: Int
 
-    private func sectionHeader(title: String) -> some View {
-        Text(title.uppercased())
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.leading, 4)
-    }
-
-    private func todayBanner(count: Int) -> some View {
+    var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("TODAY").font(.caption).bold().opacity(0.9)
-            Text(count == 1 ? "You have 1 birthday 🎉" : "You have \(count) birthdays 🎉")
+            Text(count == 1 ? "1 birthday today 🎉" : "\(count) birthdays today 🎉")
                 .font(.title3).bold()
             Text("Don’t forget to send a message!")
                 .font(.footnote).opacity(0.95)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(
-            LinearGradient(
-                gradient: Gradient(colors: [Color.pink.opacity(0.9), Color.orange.opacity(0.9)]),
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
+            LinearGradient(colors: [.pink.opacity(0.9), .orange.opacity(0.9)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
         )
         .foregroundStyle(.white)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 6)
         .padding(.vertical, 4)
-    }
-
-    // MARK: - Grouping
-
-    typealias RowItem = BirthdayEntry
-
-    private var allItems: [RowItem] { store.entries }
-
-    private var groups: (today: [RowItem], week: [RowItem], upcoming: [RowItem]) {
-        var today: [RowItem] = []
-        var week: [RowItem] = []
-        var upcoming: [RowItem] = []
-        for item in allItems {
-            let d = daysUntilNext(item.month, item.day)
-            if d == 0 { today.append(item) }
-            else if d <= 7 { week.append(item) }
-            else { upcoming.append(item) }
-        }
-        // sort each by “soonest”
-        let sorter: (RowItem, RowItem) -> Bool = { a, b in
-            daysUntilNext(a.month, a.day) < daysUntilNext(b.month, b.day)
-        }
-        return (today.sorted(by: sorter), week.sorted(by: sorter), upcoming.sorted(by: sorter))
-    }
-
-    func reloadAll() async { await store.reload() }
-
-    func deleteManual(_ id: UUID) { ManualStore.remove(id: id) }
-
-    // MARK: - Date helpers
-
-    func nextDate(_ month: Int, _ day: Int) -> Date {
-        BirthdayMath.nextOccurrence(month: month, day: day, from: store.now, calendar: .current) ?? store.now
-    }
-
-    func daysUntilNext(_ month: Int, _ day: Int) -> Int {
-        BirthdayMath.daysUntilNext(month: month, day: day, from: store.now, calendar: .current)
-    }
-
-    func countdownString(_ month: Int, _ day: Int) -> String {
-        let d = daysUntilNext(month, day)
-        if d == 0 { return "Today 🎉" }
-        if d == 1 { return "in 1 day" }
-        return "in \(d) days"
-    }
-
-    func formattedMonthDay(_ month: Int, _ day: Int) -> String {
-        let date = Calendar.current.date(from: DateComponents(year: 2000, month: month, day: day))!
-        let df = DateFormatter(); df.dateFormat = "MMM d"
-        return df.string(from: date)
     }
 }
 
